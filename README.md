@@ -51,7 +51,7 @@ types are incomplete.
 uv run --locked autonomous-parking-agent
 ```
 
-This loads `Town03_Opt` with the original road meshes, materials, markings,
+This loads `Town05_Opt` with the original road meshes, materials, markings,
 sidewalks, curbs, traffic signals and signs. Ground, decals, street lights,
 props and walls are retained. Building, foliage and parked-vehicle layers
 are not loaded; remaining objects tagged as buildings or vegetation are
@@ -73,36 +73,3 @@ on larger roads, without explicit parking lanes meeting those criteria.
 
 Layer control follows the
 [CARLA layered-map API](https://carla.readthedocs.io/en/0.9.16/core_map/#layered-maps).
-
-## Separate OpenDRIVE parking exercise
-
-`test.xodr` defines a flat, straight 150 m street with two 3.5 m driving
-lanes, a 2.5 m parking lane on the right, and 2 m sidewalks on both sides.
-This is a controlled baseline for parallel parking experiments, with no
-intersections or moving traffic. The street has open ends; keep episodes
-near the parking exercise at road coordinate `s=75 m`.
-
-With CARLA 0.9.16 running, create the map and exercise:
-
-```powershell
-uv run --locked parking-scene
-uv run --locked parking-scene --gap-length 6.0
-```
-
-Each run replaces the current CARLA world. It places two stationary Tesla
-Model 3 cars in the parking lane and a blue agent car alongside the front
-car. The default free gap is 7 m, measured between the cars' bounding boxes;
-`--gap-length` accepts 5.5 to 12 m. The spectator looks down at the exercise.
-The target centre in CARLA coordinates is `(75, 4.75, 0)`, with yaw 0 degrees.
-
-Cars remain in the simulation after the command exits. The agent car has
-`role_name=hero` and its handbrake engaged. Your controller must release it
-before driving. Parked cars have physics disabled so they remain fixed
-obstacles. This command prepares the scene; it does not implement the
-parking controller, observations, rewards, or episode termination.
-
-OpenDRIVE defines the road geometry; the Python scenario adds the vehicles.
-The `autonomous-parking-agent` command loads the separate Town03 environment
-described above; it does not read `test.xodr` or `map.xodr`.
-Standalone generation follows the
-[CARLA OpenDRIVE workflow](https://carla.readthedocs.io/en/0.9.16/adv_opendrive/).
