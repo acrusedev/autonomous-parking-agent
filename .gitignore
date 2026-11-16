@@ -8,3 +8,11 @@ wheels/
 
 # Virtual environments
 .venv
+
+# Local AI assistant instructions
+AGENTS.md
+CLAUDE.md
+.codex/
+/scripts/Invoke-WithCpuAffinity.ps1
+PLAN.md
+
