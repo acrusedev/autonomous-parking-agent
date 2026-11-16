@@ -1,5 +1,7 @@
 import carla
 from carla import Client
+from .map import Map
+
 
 class World:
     """
@@ -8,6 +10,7 @@ class World:
     """
     def __init__(self, client: Client) -> None:
         self.__client = client
+        self.__map = Map()
         self.load_world()
         self.__apply_settings(init=True)
 
@@ -15,11 +18,11 @@ class World:
         """
         Loads CARLA's world
         """
-        self.__world = self.__client.load_world(self.map_name)
-
-    @property
-    def map_name(self) -> str:
-        return "Town03"
+        self.__world = self.__client.load_world(
+            self.__map.map_name,
+            True,
+            self.__map.LAYERS_TO_BE_INCLUDED_IN_GENERATION_PROCESS
+        )
 
     def __apply_settings(self, init=True):
         """Apply or restore CARLA world timing settings.
