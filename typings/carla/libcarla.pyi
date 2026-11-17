@@ -1,6 +1,17 @@
-# Generated from CARLA 0.9.16; incomplete argument and property types.
+# Generated from CARLA 1.0; incomplete argument and property types.
 from _typeshed import Incomplete
 from typing import Any, ClassVar, overload
+
+class Acceleration(Vector3D):
+    __instance_size__: ClassVar[int] = ...
+
+    def __init__(self, *args, **kwargs) -> None:
+        """__init__( (object)arg1) -> None :
+__init__( (object)arg1 [, (float)x=0.0 [, (float)y=0.0 [, (float)z=0.0]]]) -> None :
+__init__( (object)arg1, (Vector3D)rhs) -> None :"""
+
+    def __reduce__(self) -> Any:
+        ...
 
 class AckermannControllerSettings:
     __instance_size__: ClassVar[int] = ...
@@ -36,23 +47,44 @@ This class cannot be instantiated from Python"""
     def add_force(self, *args, **kwargs) -> None:
         """add_force( (Actor)arg1, (Vector3D)force) -> None :"""
 
+    def add_force_at_location(self, *args, **kwargs) -> None:
+        """add_force_at_location( (Actor)arg1, (Vector3D)force, (Location)location) -> None :"""
+
     def add_impulse(self, *args, **kwargs) -> None:
         """add_impulse( (Actor)arg1, (Vector3D)impulse) -> None :"""
+
+    def add_impulse_at_location(self, *args, **kwargs) -> None:
+        """add_impulse_at_location( (Actor)arg1, (Vector3D)impulse, (Location)location) -> None :"""
 
     def add_torque(self, *args, **kwargs) -> None:
         """add_torque( (Actor)arg1, (Vector3D)torque) -> None :"""
 
+    def apply_texture(self, *args, **kwargs) -> None:
+        """apply_texture( (Actor)arg1, (MaterialParameter)material_parameter, (object)texture) -> None :"""
+
     def destroy(self, *args, **kwargs) -> bool:
         """destroy( (Actor)arg1) -> bool :"""
 
+    def disable_constant_acceleration(self, *args, **kwargs) -> None:
+        """disable_constant_acceleration( (Actor)arg1) -> None :"""
+
     def disable_constant_velocity(self, *args, **kwargs) -> None:
         """disable_constant_velocity( (Actor)arg1) -> None :"""
+
+    def enable_constant_acceleration(self, *args, **kwargs) -> None:
+        """enable_constant_acceleration( (Actor)arg1, (Vector3D)acceleration) -> None :"""
 
     def enable_constant_velocity(self, *args, **kwargs) -> None:
         """enable_constant_velocity( (Actor)arg1, (Vector3D)velocity) -> None :"""
 
     def get_acceleration(self, *args, **kwargs) -> Vector3D:
         """get_acceleration( (Actor)arg1) -> Vector3D :"""
+
+    def get_actor_class_name(self, *args, **kwargs) -> str:
+        """get_actor_class_name( (Actor)arg1) -> str :"""
+
+    def get_actor_name(self, *args, **kwargs) -> str:
+        """get_actor_name( (Actor)arg1) -> str :"""
 
     def get_angular_velocity(self, *args, **kwargs) -> Vector3D:
         """get_angular_velocity( (Actor)arg1) -> Vector3D :"""
@@ -121,44 +153,49 @@ This class cannot be instantiated from Python"""
         ...
 
     @property
-    def actor_state(self) -> Any:
-        ...
+    def actor_state(self) -> ActorState:
+        """None( (carla.Actor)arg1) -> carla.ActorState :
+None( (carla.Actor)arg1) -> carla.ActorState :"""
 
     @property
-    def attributes(self) -> Any:
-        ...
+    def attributes(self) -> dict[Any, Any]:
+        """None( (carla.Actor)arg1) -> dict :
+None( (carla.Actor)arg1) -> dict :"""
 
     @property
-    def bounding_box(self) -> Any:
-        ...
+    def bounding_box(self) -> BoundingBox:
+        """None( (carla.Actor)arg1) -> carla.BoundingBox :
+None( (carla.Actor)arg1) -> carla.BoundingBox :"""
 
     @property
-    def id(self) -> Any:
-        ...
+    def id(self) -> int:
+        """None( (carla.Actor)arg1) -> int :
+None( (carla.Actor)arg1) -> int :"""
 
     @property
-    def is_active(self) -> Any:
-        ...
+    def is_active(self) -> bool:
+        """None( (carla.Actor)arg1) -> bool :
+None( (carla.Actor)arg1) -> bool :"""
 
     @property
-    def is_alive(self) -> Any:
-        ...
+    def is_alive(self) -> bool:
+        """None( (carla.Actor)arg1) -> bool :
+None( (carla.Actor)arg1) -> bool :"""
 
     @property
-    def is_dormant(self) -> Any:
-        ...
+    def parent(self) -> Actor:
+        """None( (carla.Actor)arg1) -> carla.Actor :
+None( (carla.Actor)arg1) -> carla.Actor :"""
 
     @property
-    def parent(self) -> Any:
-        ...
+    def semantic_tags(self) -> list[Any]:
+        """None( (carla.Actor)arg1) -> list :
+None( (carla.Actor)arg1) -> list :"""
 
     @property
-    def semantic_tags(self) -> Any:
-        ...
-
-    @property
-    def type_id(self) -> Any:
-        ...
+    def type_id(self) -> str:
+        """None( (carla.Actor)arg1) -> str :
+None( (carla.Actor)arg1) -> str :"""
 
 class ActorAttribute:
 
@@ -213,20 +250,24 @@ __ne__( (ActorAttribute)arg1, (ActorAttribute)arg2) -> bool :"""
         ...
 
     @property
-    def id(self) -> Any:
-        ...
+    def id(self) -> str:
+        """None( (carla.ActorAttribute)arg1) -> str :
+None( (carla.ActorAttribute)arg1) -> str :"""
 
     @property
-    def is_modifiable(self) -> Any:
-        ...
+    def is_modifiable(self) -> bool:
+        """None( (carla.ActorAttribute)arg1) -> bool :
+None( (carla.ActorAttribute)arg1) -> bool :"""
 
     @property
-    def recommended_values(self) -> Any:
-        ...
+    def recommended_values(self) -> list[Any]:
+        """None( (carla.ActorAttribute)arg1) -> list :
+None( (carla.ActorAttribute)arg1) -> list :"""
 
     @property
-    def type(self) -> Any:
-        ...
+    def type(self) -> ActorAttributeType:
+        """None( (carla.ActorAttribute)arg1) -> carla.ActorAttributeType :
+None( (carla.ActorAttribute)arg1) -> carla.ActorAttributeType :"""
 
 class ActorAttributeType:
     Bool: ClassVar[ActorAttributeType] = ...
@@ -259,7 +300,7 @@ This class cannot be instantiated from Python"""
         """set_attribute( (ActorBlueprint)arg1, (str)arg2, (str)arg3) -> None :"""
 
     def __iter__(self) -> object:
-        """__iter__( (object)arg1) -> object :"""
+        """__iter__( (ActorBlueprint)arg1) -> object :"""
 
     def __len__(self) -> int:
         """__len__( (ActorBlueprint)arg1) -> int :"""
@@ -268,12 +309,14 @@ This class cannot be instantiated from Python"""
         ...
 
     @property
-    def id(self) -> Any:
-        ...
+    def id(self) -> str:
+        """None( (carla.ActorBlueprint)arg1) -> str :
+None( (carla.ActorBlueprint)arg1) -> str :"""
 
     @property
-    def tags(self) -> Any:
-        ...
+    def tags(self) -> list[Any]:
+        """None( (carla.ActorBlueprint)arg1) -> list :
+None( (carla.ActorBlueprint)arg1) -> list :"""
 
 class ActorList:
 
@@ -291,7 +334,7 @@ This class cannot be instantiated from Python"""
         """__getitem__( (ActorList)arg1, (int)arg2) -> Actor :"""
 
     def __iter__(self) -> object:
-        """__iter__( (object)arg1) -> object :"""
+        """__iter__( (ActorList)arg1) -> object :"""
 
     def __len__(self) -> int:
         """__len__( (ActorList)arg1) -> int :"""
@@ -321,15 +364,26 @@ This class cannot be instantiated from Python"""
         ...
 
     @property
-    def id(self) -> Any:
-        ...
+    def id(self) -> int:
+        """None( (carla.ActorSnapshot)arg1) -> int :
+None( (carla.ActorSnapshot)arg1) -> int :"""
 
 class ActorState:
     Active: ClassVar[ActorState] = ...
-    Dormant: ClassVar[ActorState] = ...
     Invalid: ClassVar[ActorState] = ...
     names: ClassVar[dict] = ...
     values: ClassVar[dict] = ...
+
+class AngularVelocity(Vector3D):
+    __instance_size__: ClassVar[int] = ...
+
+    def __init__(self, *args, **kwargs) -> None:
+        """__init__( (object)arg1) -> None :
+__init__( (object)arg1 [, (float)x=0.0 [, (float)y=0.0 [, (float)z=0.0]]]) -> None :
+__init__( (object)arg1, (Vector3D)rhs) -> None :"""
+
+    def __reduce__(self) -> Any:
+        ...
 
 class AttachmentType:
     Rigid: ClassVar[AttachmentType] = ...
@@ -357,10 +411,42 @@ This class cannot be instantiated from Python"""
         """__getitem__( (BlueprintLibrary)arg1, (int)arg2) -> ActorBlueprint :"""
 
     def __iter__(self) -> object:
-        """__iter__( (object)arg1) -> object :"""
+        """__iter__( (BlueprintLibrary)arg1) -> object :"""
 
     def __len__(self) -> int:
         """__len__( (BlueprintLibrary)arg1) -> int :"""
+
+    def __reduce__(self) -> Any:
+        ...
+
+class BoneTransformDataIn:
+    __instance_size__: ClassVar[int] = ...
+    name: Incomplete
+    transform: Incomplete
+
+    def __init__(self, *args, **kwargs) -> None:
+        """__init__( (object)arg1) -> None :
+__init__( (object)arg1) -> None :"""
+
+    def __reduce__(self) -> Any:
+        ...
+
+class BoneTransformDataOut:
+    __instance_size__: ClassVar[int] = ...
+    component: Incomplete
+    name: Incomplete
+    relative: Incomplete
+    world: Incomplete
+
+    def __init__(self, *args, **kwargs) -> None:
+        """__init__( (object)arg1) -> None :
+__init__( (object)arg1) -> None :"""
+
+    def __eq__(self, other: object) -> bool:
+        """__eq__( (BoneTransformDataOut)arg1, (BoneTransformDataOut)arg2) -> bool :"""
+
+    def __ne__(self, other: object) -> bool:
+        """__ne__( (BoneTransformDataOut)arg1, (BoneTransformDataOut)arg2) -> bool :"""
 
     def __reduce__(self) -> Any:
         ...
@@ -373,7 +459,7 @@ class BoundingBox:
 
     def __init__(self, *args, **kwargs) -> None:
         """__init__( (object)arg1) -> None :
-__init__([  (object)location=<carla.libcarla.Location object at 0x0000015F8F128580> [, (Location)extent=<carla.libcarla.Vector3D object at 0x0000015F8F128510> [, (Vector3D)rotation=<carla.libcarla.Rotation object at 0x0000015F8F1285F0>]]]) -> None :"""
+__init__([  (object)location=<carla.Location object at 0x0000022E774D36F0> [, (Location)extent=<carla.Vector3D object at 0x0000022E774D38B0> [, (Vector3D)rotation=<carla.Rotation object at 0x0000022E774D3990>]]]) -> None :"""
 
     def contains(self, *args, **kwargs) -> bool:
         """contains( (BoundingBox)arg1, (Location)arg2, (Transform)point) -> bool :"""
@@ -393,10 +479,6 @@ __init__([  (object)location=<carla.libcarla.Location object at 0x0000015F8F1285
     def __reduce__(self) -> Any:
         ...
 
-    @property
-    def actor_id(self) -> Any:
-        ...
-
 class CAMEvent(SensorData):
 
     def __init__(self, *args, **kwargs) -> None:
@@ -410,7 +492,7 @@ This class cannot be instantiated from Python"""
         """__getitem__( (CAMEvent)arg1, (int)arg2) -> CAMMessage :"""
 
     def __iter__(self) -> object:
-        """__iter__( (object)arg1) -> object :"""
+        """__iter__( (CAMEvent)arg1) -> object :"""
 
     def __len__(self) -> int:
         """__len__( (CAMEvent)arg1) -> int :"""
@@ -451,6 +533,7 @@ class CityObjectLabel:
     Rider: ClassVar[CityObjectLabel] = ...
     RoadLines: ClassVar[CityObjectLabel] = ...
     Roads: ClassVar[CityObjectLabel] = ...
+    Rock: ClassVar[CityObjectLabel] = ...
     Sidewalks: ClassVar[CityObjectLabel] = ...
     Sky: ClassVar[CityObjectLabel] = ...
     Static: ClassVar[CityObjectLabel] = ...
@@ -478,13 +561,16 @@ class Client:
         """apply_batch_sync( (Client)arg1, (object)commands [, (bool)do_tick=False]) -> list :"""
 
     def generate_opendrive_world(self, *args, **kwargs) -> World:
-        """generate_opendrive_world( (Client)arg1, (str)opendrive [, (OpendriveGenerationParameters)parameters=<carla.libcarla.OpendriveGenerationParameters object at 0x0000015F8F136290> [, (bool)reset_settings=True]]) -> World :"""
+        """generate_opendrive_world( (Client)arg1, (str)opendrive [, (OpendriveGenerationParameters)parameters=<carla.OpendriveGenerationParameters object at 0x0000022E77515A20> [, (bool)reset_settings=True]]) -> World :"""
 
     def get_available_maps(self, *args, **kwargs) -> list[Any]:
         """get_available_maps( (Client)arg1) -> list :"""
 
     def get_client_version(self, *args, **kwargs) -> str:
         """get_client_version( (Client)arg1) -> str :"""
+
+    def get_content_packs(self, *args, **kwargs) -> list[Any]:
+        """get_content_packs( (Client)arg1) -> list :"""
 
     def get_required_files(self, *args, **kwargs) -> list[Any]:
         """get_required_files( (Client)arg1 [, (str)folder='' [, (bool)download=True]]) -> list :"""
@@ -498,17 +584,20 @@ class Client:
     def get_world(self, *args, **kwargs) -> World:
         """get_world( (Client)arg1) -> World :"""
 
-    def load_world(self, map_name: str, reset_settings: bool = True, map_layers=MapLayer.All) -> World:
-        """load_world( (Client)arg1, (str)map_name [, (bool)reset_settings=True [, (MapLayer)map_layers=carla.libcarla.MapLayer.All]]) -> World :"""
+    def load_world(self, *args, **kwargs) -> World:
+        """load_world( (Client)arg1, (str)map_name [, (bool)reset_settings=True [, (MapLayer)map_layers=carla.MapLayer.All]]) -> World :"""
 
-    def load_world_if_different(self, *args, **kwargs) -> None:
-        """load_world_if_different( (Client)arg1, (str)map_name [, (bool)reset_settings=True [, (MapLayer)map_layers=carla.libcarla.MapLayer.All]]) -> None :"""
+    def load_world_if_different(self, *args, **kwargs) -> World:
+        """load_world_if_different( (Client)arg1, (str)map_name [, (bool)reset_settings=True [, (MapLayer)map_layers=carla.MapLayer.All]]) -> World :"""
+
+    def mount_content_pack(self, *args, **kwargs) -> ContentPackInfo:
+        """mount_content_pack( (Client)arg1, (str)path) -> ContentPackInfo :"""
 
     def reload_world(self, *args, **kwargs) -> World:
         """reload_world( (Client)arg1 [, (bool)reset_settings=True]) -> World :"""
 
     def replay_file(self, *args, **kwargs) -> str:
-        """replay_file( (Client)arg1, (str)name, (float)time_start, (float)duration, (int)follow_id [, (bool)replay_sensors=False [, (Transform)offset=<carla.libcarla.Transform object at 0x0000015F8F0C20C0>]]) -> str :"""
+        """replay_file( (Client)arg1, (str)name, (float)time_start, (float)duration, (int)follow_id [, (bool)replay_sensors=False [, (bool)replay_weather=False [, (Transform)offset=<carla.Transform object at 0x0000022E78D875C0> [, (str)map_override='']]]]) -> str :"""
 
     def request_file(self, *args, **kwargs) -> None:
         """request_file( (Client)arg1, (str)name) -> None :"""
@@ -538,13 +627,16 @@ class Client:
         """show_recorder_file_info( (Client)arg1, (str)name, (bool)show_all) -> str :"""
 
     def start_recorder(self, *args, **kwargs) -> str:
-        """start_recorder( (Client)arg1, (str)name [, (bool)additional_data=False]) -> str :"""
+        """start_recorder( (Client)arg1, (str)name [, (bool)additional_data=False [, (bool)stop_replayer=True]]) -> str :"""
 
     def stop_recorder(self, *args, **kwargs) -> None:
         """stop_recorder( (Client)arg1) -> None :"""
 
     def stop_replayer(self, *args, **kwargs) -> None:
         """stop_replayer( (Client)arg1, (bool)keep_actors) -> None :"""
+
+    def unmount_content_pack(self, *args, **kwargs) -> bool:
+        """unmount_content_pack( (Client)arg1, (str)name) -> bool :"""
 
     def __reduce__(self) -> Any:
         ...
@@ -568,16 +660,19 @@ This class cannot be instantiated from Python"""
         ...
 
     @property
-    def actor(self) -> Any:
-        ...
+    def actor(self) -> Actor:
+        """None( (carla.CollisionEvent)arg1) -> carla.Actor :
+None( (carla.CollisionEvent)arg1) -> carla.Actor :"""
 
     @property
-    def normal_impulse(self) -> Any:
-        ...
+    def normal_impulse(self) -> Vector3D:
+        """None( (carla.CollisionEvent)arg1) -> carla.Vector3D :
+None( (carla.CollisionEvent)arg1) -> carla.Vector3D :"""
 
     @property
-    def other_actor(self) -> Any:
-        ...
+    def other_actor(self) -> Actor:
+        """None( (carla.CollisionEvent)arg1) -> carla.Actor :
+None( (carla.CollisionEvent)arg1) -> carla.Actor :"""
 
 class Color:
     __instance_size__: ClassVar[int] = ...
@@ -607,6 +702,73 @@ class ColorConverter:
     names: ClassVar[dict] = ...
     values: ClassVar[dict] = ...
 
+class ContentPackInfo:
+
+    def __init__(self, *args, **kwargs) -> None:
+        """Raises an exception
+This class cannot be instantiated from Python"""
+
+    def __reduce__(self) -> Any:
+        ...
+
+    @property
+    def base_release(self) -> str:
+        """None( (carla.ContentPackInfo)arg1) -> str :
+None( (carla.ContentPackInfo)arg1) -> str :"""
+
+    @property
+    def maps(self) -> list[Any]:
+        """None( (carla.ContentPackInfo)arg1) -> list :
+None( (carla.ContentPackInfo)arg1) -> list :"""
+
+    @property
+    def mounted(self) -> bool:
+        """None( (carla.ContentPackInfo)arg1) -> bool :
+None( (carla.ContentPackInfo)arg1) -> bool :"""
+
+    @property
+    def name(self) -> str:
+        """None( (carla.ContentPackInfo)arg1) -> str :
+None( (carla.ContentPackInfo)arg1) -> str :"""
+
+    @property
+    def path(self) -> str:
+        """None( (carla.ContentPackInfo)arg1) -> str :
+None( (carla.ContentPackInfo)arg1) -> str :"""
+
+    @property
+    def version(self) -> str:
+        """None( (carla.ContentPackInfo)arg1) -> str :
+None( (carla.ContentPackInfo)arg1) -> str :"""
+
+class CustomV2XBytes:
+    __instance_size__: ClassVar[int] = ...
+    data_size: Incomplete
+
+    def __init__(self, *args, **kwargs) -> None:
+        """__init__( (object)arg1) -> None :"""
+
+    def get(self, *args, **kwargs) -> dict[Any, Any]:
+        """get( (CustomV2XBytes)arg1) -> dict :"""
+
+    def get_bytes(self, *args, **kwargs) -> object:
+        """get_bytes( (CustomV2XBytes)arg1) -> object :"""
+
+    def get_string(self, *args, **kwargs) -> str:
+        """get_string( (CustomV2XBytes)arg1) -> str :"""
+
+    def max_data_size(self, *args, **kwargs) -> int:
+        """max_data_size( (CustomV2XBytes)arg1) -> int :"""
+
+    def set_bytes(self, *args, **kwargs) -> None:
+        """set_bytes( (CustomV2XBytes)arg1, (object)bytes) -> None :"""
+
+    def set_string(self, *args, **kwargs) -> None:
+        """set_string( (CustomV2XBytes)arg1, (str)string) -> None :"""
+
+    def __reduce__(self) -> Any:
+        ...
+
 class CustomV2XData:
     __instance_size__: ClassVar[int] = ...
     power: Incomplete
@@ -633,7 +795,7 @@ This class cannot be instantiated from Python"""
         """__getitem__( (CustomV2XEvent)arg1, (int)arg2) -> CustomV2XData :"""
 
     def __iter__(self) -> object:
-        """__iter__( (object)arg1) -> object :"""
+        """__iter__( (CustomV2XEvent)arg1) -> object :"""
 
     def __len__(self) -> int:
         """__len__( (CustomV2XEvent)arg1) -> int :"""
@@ -651,20 +813,24 @@ class DVSEvent:
         ...
 
     @property
-    def pol(self) -> Any:
-        ...
+    def pol(self) -> bool:
+        """None( (carla.DVSEvent)arg1) -> bool :
+None( (carla.DVSEvent)arg1) -> bool :"""
 
     @property
-    def t(self) -> Any:
-        ...
+    def t(self) -> int:
+        """None( (carla.DVSEvent)arg1) -> int :
+None( (carla.DVSEvent)arg1) -> int :"""
 
     @property
-    def x(self) -> Any:
-        ...
+    def x(self) -> int:
+        """None( (carla.DVSEvent)arg1) -> int :
+None( (carla.DVSEvent)arg1) -> int :"""
 
     @property
-    def y(self) -> Any:
-        ...
+    def y(self) -> int:
+        """None( (carla.DVSEvent)arg1) -> int :
+None( (carla.DVSEvent)arg1) -> int :"""
 
 class DVSEventArray(SensorData):
 
@@ -694,7 +860,7 @@ This class cannot be instantiated from Python"""
         """__getitem__( (DVSEventArray)arg1, (int)arg2) -> DVSEvent :"""
 
     def __iter__(self) -> object:
-        """__iter__( (object)arg1) -> object :"""
+        """__iter__( (DVSEventArray)arg1) -> object :"""
 
     def __len__(self) -> int:
         """__len__( (DVSEventArray)arg1) -> int :"""
@@ -706,20 +872,24 @@ This class cannot be instantiated from Python"""
         """__setitem__( (DVSEventArray)arg1, (int)arg2, (DVSEvent)arg3) -> None :"""
 
     @property
-    def fov(self) -> Any:
-        ...
+    def fov(self) -> float:
+        """None( (carla.DVSEventArray)arg1) -> float :
+None( (carla.DVSEventArray)arg1) -> float :"""
 
     @property
-    def height(self) -> Any:
-        ...
+    def height(self) -> int:
+        """None( (carla.DVSEventArray)arg1) -> int :
+None( (carla.DVSEventArray)arg1) -> int :"""
 
     @property
-    def raw_data(self) -> Any:
-        ...
+    def raw_data(self) -> object:
+        """None( (carla.DVSEventArray)arg1) -> object :
+None( (carla.DVSEventArray)arg1) -> object :"""
 
     @property
-    def width(self) -> Any:
-        ...
+    def width(self) -> int:
+        """None( (carla.DVSEventArray)arg1) -> int :
+None( (carla.DVSEventArray)arg1) -> int :"""
 
 class DebugHelper:
 
@@ -734,34 +904,60 @@ This class cannot be instantiated from Python"""
         """clear_debug_string( (DebugHelper)arg1) -> None :"""
 
     def draw_arrow(self, *args, **kwargs) -> None:
-        """draw_arrow( (DebugHelper)arg1, (Location)begin, (Location)end [, (float)thickness=0.10000000149011612 [, (float)arrow_size=0.10000000149011612 [, (Color)color=<carla.libcarla.Color object at 0x0000015F8F128900> [, (float)life_time=-1.0 [, (bool)persistent_lines=True]]]]]) -> None :"""
+        """draw_arrow( (DebugHelper)arg1, (Location)begin, (Location)end [, (float)thickness=0.10000000149011612 [, (float)arrow_size=0.10000000149011612 [, (Color)color=<carla.Color object at 0x0000022E774D3D80> [, (float)life_time=-1.0 [, (bool)persistent_lines=True]]]]]) -> None :"""
 
     def draw_box(self, *args, **kwargs) -> None:
-        """draw_box( (DebugHelper)arg1, (BoundingBox)box, (Rotation)rotation [, (float)thickness=0.10000000149011612 [, (Color)color=<carla.libcarla.Color object at 0x0000015F8F128820> [, (float)life_time=-1.0 [, (bool)persistent_lines=True]]]]) -> None :"""
-
-    def draw_hud_arrow(self, *args, **kwargs) -> None:
-        """draw_hud_arrow( (DebugHelper)arg1, (Location)begin, (Location)end [, (float)thickness=0.10000000149011612 [, (float)arrow_size=0.10000000149011612 [, (Color)color=<carla.libcarla.Color object at 0x0000015F8F128890> [, (float)life_time=-1.0 [, (bool)persistent_lines=True]]]]]) -> None :"""
-
-    def draw_hud_box(self, *args, **kwargs) -> None:
-        """draw_hud_box( (DebugHelper)arg1, (BoundingBox)box, (Rotation)rotation [, (float)thickness=0.10000000149011612 [, (Color)color=<carla.libcarla.Color object at 0x0000015F8F1287B0> [, (float)life_time=-1.0 [, (bool)persistent_lines=True]]]]) -> None :"""
-
-    def draw_hud_line(self, *args, **kwargs) -> None:
-        """draw_hud_line( (DebugHelper)arg1, (Location)begin, (Location)end [, (float)thickness=0.10000000149011612 [, (Color)color=<carla.libcarla.Color object at 0x0000015F8F128970> [, (float)life_time=-1.0 [, (bool)persistent_lines=True]]]]) -> None :"""
-
-    def draw_hud_point(self, *args, **kwargs) -> None:
-        """draw_hud_point( (DebugHelper)arg1, (Location)location [, (float)size=0.10000000149011612 [, (Color)color=<carla.libcarla.Color object at 0x0000015F8F128A50> [, (float)life_time=-1.0 [, (bool)persistent_lines=True]]]]) -> None :"""
+        """draw_box( (DebugHelper)arg1, (BoundingBox)box, (Rotation)rotation [, (float)thickness=0.10000000149011612 [, (Color)color=<carla.Color object at 0x0000022E774D3E60> [, (float)life_time=-1.0 [, (bool)persistent_lines=True]]]]) -> None :"""
 
     def draw_line(self, *args, **kwargs) -> None:
-        """draw_line( (DebugHelper)arg1, (Location)begin, (Location)end [, (float)thickness=0.10000000149011612 [, (Color)color=<carla.libcarla.Color object at 0x0000015F8F1289E0> [, (float)life_time=-1.0 [, (bool)persistent_lines=True]]]]) -> None :"""
+        """draw_line( (DebugHelper)arg1, (Location)begin, (Location)end [, (float)thickness=0.10000000149011612 [, (Color)color=<carla.Color object at 0x0000022E774D3AE0> [, (float)life_time=-1.0 [, (bool)persistent_lines=True]]]]) -> None :"""
 
     def draw_point(self, *args, **kwargs) -> None:
-        """draw_point( (DebugHelper)arg1, (Location)location [, (float)size=0.10000000149011612 [, (Color)color=<carla.libcarla.Color object at 0x0000015F8F128AC0> [, (float)life_time=-1.0 [, (bool)persistent_lines=True]]]]) -> None :"""
+        """draw_point( (DebugHelper)arg1, (Location)location [, (float)size=0.10000000149011612 [, (Color)color=<carla.Color object at 0x0000022E774D3C30> [, (float)life_time=-1.0 [, (bool)persistent_lines=True]]]]) -> None :"""
 
     def draw_string(self, *args, **kwargs) -> None:
-        """draw_string( (DebugHelper)arg1, (Location)location, (str)text [, (bool)draw_shadow=False [, (Color)color=<carla.libcarla.Color object at 0x0000015F8F128740> [, (float)life_time=-1.0 [, (bool)persistent_lines=True]]]]) -> None :"""
+        """draw_string( (DebugHelper)arg1, (Location)location, (str)text [, (bool)draw_shadow=False [, (Color)color=<carla.Color object at 0x0000022E774D3F40> [, (float)life_time=-1.0 [, (bool)persistent_lines=True]]]]) -> None :"""
 
     def __reduce__(self) -> Any:
         ...
+
+class DistanceImage(SensorData):
+
+    def __init__(self, *args, **kwargs) -> None:
+        """Raises an exception
+This class cannot be instantiated from Python"""
+
+    def __getitem__(self, index) -> float:
+        """__getitem__( (DistanceImage)arg1, (int)arg2) -> float :"""
+
+    def __len__(self) -> int:
+        """__len__( (DistanceImage)arg1) -> int :"""
+
+    def __reduce__(self) -> Any:
+        ...
+
+    def __setitem__(self, index, object) -> None:
+        """__setitem__( (DistanceImage)arg1, (int)arg2, (float)arg3) -> None :"""
+
+    @property
+    def fov(self) -> float:
+        """None( (carla.DistanceImage)arg1) -> float :
+None( (carla.DistanceImage)arg1) -> float :"""
+
+    @property
+    def height(self) -> int:
+        """None( (carla.DistanceImage)arg1) -> int :
+None( (carla.DistanceImage)arg1) -> int :"""
+
+    @property
+    def raw_data(self) -> object:
+        """None( (carla.DistanceImage)arg1) -> object :
+None( (carla.DistanceImage)arg1) -> object :"""
+
+    @property
+    def width(self) -> int:
+        """None( (carla.DistanceImage)arg1) -> int :
+None( (carla.DistanceImage)arg1) -> int :"""
 
 class EnvironmentObject:
     bounding_box: Incomplete
@@ -811,20 +1007,24 @@ This class cannot be instantiated from Python"""
         """__setitem__( (object)arg1, (object)arg2, (object)arg3) -> None :"""
 
     @property
-    def fov(self) -> Any:
-        ...
+    def fov(self) -> float:
+        """None( (carla.FakeImage)arg1) -> float :
+None( (carla.FakeImage)arg1) -> float :"""
 
     @property
-    def height(self) -> Any:
-        ...
+    def height(self) -> int:
+        """None( (carla.FakeImage)arg1) -> int :
+None( (carla.FakeImage)arg1) -> int :"""
 
     @property
-    def raw_data(self) -> Any:
-        ...
+    def raw_data(self) -> object:
+        """None( (carla.FakeImage)arg1) -> object :
+None( (carla.FakeImage)arg1) -> object :"""
 
     @property
-    def width(self) -> Any:
-        ...
+    def width(self) -> int:
+        """None( (carla.FakeImage)arg1) -> int :
+None( (carla.FakeImage)arg1) -> int :"""
 
 class FloatColor:
     __instance_size__: ClassVar[int] = ...
@@ -863,21 +1063,20 @@ class GBufferTextureID:
     names: ClassVar[dict] = ...
     values: ClassVar[dict] = ...
 
-class GearPhysicsControl:
+class GeoEllipsoid:
     __instance_size__: ClassVar[int] = ...
-    down_ratio: Incomplete
-    ratio: Incomplete
-    up_ratio: Incomplete
+    a: Incomplete
+    f_inv: Incomplete
 
     def __init__(self, *args, **kwargs) -> None:
         """__init__( (object)arg1) -> None :
-__init__( (object)arg1 [, (float)ratio=1.0 [, (float)down_ratio=0.5 [, (float)up_ratio=0.6499999761581421]]]) -> None :"""
+__init__( (object)arg1 [, (float)a=6378137.0 [, (float)f_inv=inf]]) -> None :"""
 
     def __eq__(self, other: object) -> bool:
-        """__eq__( (GearPhysicsControl)arg1, (GearPhysicsControl)arg2) -> bool :"""
+        """__eq__( (GeoEllipsoid)arg1, (GeoEllipsoid)arg2) -> bool :"""
 
     def __ne__(self, other: object) -> bool:
-        """__ne__( (GearPhysicsControl)arg1, (GearPhysicsControl)arg2) -> bool :"""
+        """__ne__( (GeoEllipsoid)arg1, (GeoEllipsoid)arg2) -> bool :"""
 
     def __reduce__(self) -> Any:
         ...
@@ -901,6 +1100,110 @@ __init__( (object)arg1 [, (float)latitude=0.0 [, (float)longitude=0.0 [, (float)
     def __reduce__(self) -> Any:
         ...
 
+class GeoOffsetTransform:
+    __instance_size__: ClassVar[int] = ...
+    offset_cos_h: Incomplete
+    offset_sin_h: Incomplete
+    offset_x: Incomplete
+    offset_y: Incomplete
+    offset_z: Incomplete
+
+    def __init__(self, *args, **kwargs) -> None:
+        """__init__( (object)arg1) -> None :
+__init__( (object)arg1 [, (float)offset_x=0.0 [, (float)offset_y=0.0 [, (float)offset_z=0.0 [, (float)offset_hdg=0.0]]]]) -> None :"""
+
+    def ApplyTransformation(self, *args, **kwargs) -> Location:
+        """ApplyTransformation( (GeoOffsetTransform)arg1, (Location)location) -> Location :"""
+
+    def apply_transform(self, *args, **kwargs) -> Location:
+        """apply_transform( (GeoOffsetTransform)arg1, (Location)location) -> Location :"""
+
+    def __eq__(self, other: object) -> bool:
+        """__eq__( (GeoOffsetTransform)arg1, (GeoOffsetTransform)arg2) -> bool :"""
+
+    def __reduce__(self) -> Any:
+        ...
+
+class GeoProjectionLCC2SP:
+    __instance_size__: ClassVar[int] = ...
+    lat_0: Incomplete
+    lat_1: Incomplete
+    lat_2: Incomplete
+    lon_0: Incomplete
+    x_0: Incomplete
+    y_0: Incomplete
+
+    def __init__(self, *args, **kwargs) -> None:
+        """__init__( (object)arg1) -> None :
+__init__( (object)arg1 [, (float)lat_0=0.0 [, (float)lat_1=0.0 [, (float)lat_2=0.0 [, (float)lon_0=0.0 [, (float)x_0=0.0 [, (float)y_0=0.0 [, (GeoEllipsoid)ellps=<carla.GeoEllipsoid object at 0x0000022E774D3BC0>]]]]]]]) -> None :"""
+
+    def __eq__(self, other: object) -> bool:
+        """__eq__( (GeoProjectionLCC2SP)arg1, (GeoProjectionLCC2SP)arg2) -> bool :"""
+
+    def __ne__(self, other: object) -> bool:
+        """__ne__( (GeoProjectionLCC2SP)arg1, (GeoProjectionLCC2SP)arg2) -> bool :"""
+
+    def __reduce__(self) -> Any:
+        ...
+
+class GeoProjectionTM:
+    __instance_size__: ClassVar[int] = ...
+    k: Incomplete
+    lat_0: Incomplete
+    lon_0: Incomplete
+    x_0: Incomplete
+    y_0: Incomplete
+
+    def __init__(self, *args, **kwargs) -> None:
+        """__init__( (object)arg1) -> None :
+__init__( (object)arg1 [, (float)lat_0=0.0 [, (float)lon_0=0.0 [, (float)k=1.0 [, (float)x_0=0.0 [, (float)y_0=0.0 [, (GeoEllipsoid)ellps=<carla.GeoEllipsoid object at 0x0000022E774D3A00>]]]]]]) -> None :"""
+
+    def __eq__(self, other: object) -> bool:
+        """__eq__( (GeoProjectionTM)arg1, (GeoProjectionTM)arg2) -> bool :"""
+
+    def __ne__(self, other: object) -> bool:
+        """__ne__( (GeoProjectionTM)arg1, (GeoProjectionTM)arg2) -> bool :"""
+
+    def __reduce__(self) -> Any:
+        ...
+
+class GeoProjectionUTM:
+    __instance_size__: ClassVar[int] = ...
+    ellps: Incomplete
+    north: Incomplete
+    offset: Incomplete
+    zone: Incomplete
+
+    def __init__(self, *args, **kwargs) -> None:
+        """__init__( (object)arg1) -> None :
+__init__( (object)arg1 [, (GBufferTextureID)zone=31 [, (bool)north=True [, (GeoEllipsoid)ellps=<carla.GeoEllipsoid object at 0x0000022E774D3A70>]]]) -> None :"""
+
+    def __eq__(self, other: object) -> bool:
+        """__eq__( (GeoProjectionUTM)arg1, (GeoProjectionUTM)arg2) -> bool :"""
+
+    def __ne__(self, other: object) -> bool:
+        """__ne__( (GeoProjectionUTM)arg1, (GeoProjectionUTM)arg2) -> bool :"""
+
+    def __reduce__(self) -> Any:
+        ...
+
+class GeoProjectionWebMerc:
+    __instance_size__: ClassVar[int] = ...
+    ellps: Incomplete
+
+    def __init__(self, *args, **kwargs) -> None:
+        """__init__( (object)arg1) -> None :
+__init__( (object)arg1 [, (GeoEllipsoid)ellps=<carla.GeoEllipsoid object at 0x0000022E774D3B50>]) -> None :"""
+
+    def __eq__(self, other: object) -> bool:
+        """__eq__( (GeoProjectionWebMerc)arg1, (GeoProjectionWebMerc)arg2) -> bool :"""
+
+    def __ne__(self, other: object) -> bool:
+        """__ne__( (GeoProjectionWebMerc)arg1, (GeoProjectionWebMerc)arg2) -> bool :"""
+
+    def __reduce__(self) -> Any:
+        ...
+
 class GnssMeasurement(SensorData):
 
     def __init__(self, *args, **kwargs) -> None:
@@ -911,16 +1214,19 @@ This class cannot be instantiated from Python"""
         ...
 
     @property
-    def altitude(self) -> Any:
-        ...
+    def altitude(self) -> float:
+        """None( (carla.GnssMeasurement)arg1) -> float :
+None( (carla.GnssMeasurement)arg1) -> float :"""
 
     @property
-    def latitude(self) -> Any:
-        ...
+    def latitude(self) -> float:
+        """None( (carla.GnssMeasurement)arg1) -> float :
+None( (carla.GnssMeasurement)arg1) -> float :"""
 
     @property
-    def longitude(self) -> Any:
-        ...
+    def longitude(self) -> float:
+        """None( (carla.GnssMeasurement)arg1) -> float :
+None( (carla.GnssMeasurement)arg1) -> float :"""
 
 class IMUMeasurement(SensorData):
 
@@ -932,16 +1238,19 @@ This class cannot be instantiated from Python"""
         ...
 
     @property
-    def accelerometer(self) -> Any:
-        ...
+    def accelerometer(self) -> Vector3D:
+        """None( (carla.IMUMeasurement)arg1) -> carla.Vector3D :
+None( (carla.IMUMeasurement)arg1) -> carla.Vector3D :"""
 
     @property
-    def compass(self) -> Any:
-        ...
+    def compass(self) -> float:
+        """None( (carla.IMUMeasurement)arg1) -> float :
+None( (carla.IMUMeasurement)arg1) -> float :"""
 
     @property
-    def gyroscope(self) -> Any:
-        ...
+    def gyroscope(self) -> Vector3D:
+        """None( (carla.IMUMeasurement)arg1) -> carla.Vector3D :
+None( (carla.IMUMeasurement)arg1) -> carla.Vector3D :"""
 
 class Image(SensorData):
 
@@ -953,13 +1262,13 @@ This class cannot be instantiated from Python"""
         """convert( (Image)arg1, (ColorConverter)color_converter) -> None :"""
 
     def save_to_disk(self, *args, **kwargs) -> str:
-        """save_to_disk( (Image)arg1, (str)path [, (ColorConverter)color_converter=carla.libcarla.ColorConverter.Raw]) -> str :"""
+        """save_to_disk( (Image)arg1, (str)path [, (ColorConverter)color_converter=carla.ColorConverter.Raw]) -> str :"""
 
     def __getitem__(self, index) -> Color:
         """__getitem__( (Image)arg1, (int)arg2) -> Color :"""
 
     def __iter__(self) -> object:
-        """__iter__( (object)arg1) -> object :"""
+        """__iter__( (Image)arg1) -> object :"""
 
     def __len__(self) -> int:
         """__len__( (Image)arg1) -> int :"""
@@ -971,26 +1280,48 @@ This class cannot be instantiated from Python"""
         """__setitem__( (Image)arg1, (int)arg2, (Color)arg3) -> None :"""
 
     @property
-    def fov(self) -> Any:
-        ...
+    def fov(self) -> float:
+        """None( (carla.Image)arg1) -> float :
+None( (carla.Image)arg1) -> float :"""
 
     @property
-    def height(self) -> Any:
-        ...
+    def height(self) -> int:
+        """None( (carla.Image)arg1) -> int :
+None( (carla.Image)arg1) -> int :"""
 
     @property
-    def raw_data(self) -> Any:
-        ...
+    def raw_data(self) -> object:
+        """None( (carla.Image)arg1) -> object :
+None( (carla.Image)arg1) -> object :"""
 
     @property
-    def width(self) -> Any:
-        ...
+    def width(self) -> int:
+        """None( (carla.Image)arg1) -> int :
+None( (carla.Image)arg1) -> int :"""
 
 class Junction:
 
     def __init__(self, *args, **kwargs) -> None:
         """Raises an exception
 This class cannot be instantiated from Python"""
+
+    def get_adjacent_roads(self, *args, **kwargs) -> list[Any]:
+        """get_adjacent_roads( (Junction)arg1) -> list :"""
+
+    def get_connecting_roads(self, *args, **kwargs) -> list[Any]:
+        """get_connecting_roads( (Junction)arg1) -> list :"""
+
+    def get_entry_lanes(self, *args, **kwargs) -> list[Any]:
+        """get_entry_lanes( (Junction)arg1 [, (LaneType)lane_type=carla.LaneType.Driving]) -> list :"""
+
+    def get_entry_waypoints(self, *args, **kwargs) -> list[Any]:
+        """get_entry_waypoints( (Junction)arg1 [, (LaneType)lane_type=carla.LaneType.Driving]) -> list :"""
+
+    def get_exit_lanes(self, *args, **kwargs) -> list[Any]:
+        """get_exit_lanes( (Junction)arg1 [, (LaneType)lane_type=carla.LaneType.Driving]) -> list :"""
+
+    def get_exit_waypoints(self, *args, **kwargs) -> list[Any]:
+        """get_exit_waypoints( (Junction)arg1 [, (LaneType)lane_type=carla.LaneType.Driving]) -> list :"""
 
     def get_waypoints(self, *args, **kwargs) -> list[Any]:
         """get_waypoints( (Junction)arg1, (LaneType)arg2) -> list :"""
@@ -999,12 +1330,14 @@ This class cannot be instantiated from Python"""
         ...
 
     @property
-    def bounding_box(self) -> Any:
-        ...
+    def bounding_box(self) -> BoundingBox:
+        """None( (carla.Junction)arg1) -> carla.BoundingBox :
+None( (carla.Junction)arg1) -> carla.BoundingBox :"""
 
     @property
-    def id(self) -> Any:
-        ...
+    def id(self) -> int:
+        """None( (carla.Junction)arg1) -> int :
+None( (carla.Junction)arg1) -> int :"""
 
 class LabelledPoint:
 
@@ -1016,12 +1349,14 @@ This class cannot be instantiated from Python"""
         ...
 
     @property
-    def label(self) -> Any:
-        ...
+    def label(self) -> CityObjectLabel:
+        """None( (carla.LabelledPoint)arg1) -> carla.CityObjectLabel :
+None( (carla.LabelledPoint)arg1) -> carla.CityObjectLabel :"""
 
     @property
-    def location(self) -> Any:
-        ...
+    def location(self) -> Location:
+        """None( (carla.LabelledPoint)arg1) -> carla.Location :
+None( (carla.LabelledPoint)arg1) -> carla.Location :"""
 
 class Landmark:
 
@@ -1036,92 +1371,114 @@ This class cannot be instantiated from Python"""
         ...
 
     @property
-    def country(self) -> Any:
-        ...
+    def country(self) -> str:
+        """None( (carla.Landmark)arg1) -> str :
+None( (carla.Landmark)arg1) -> str :"""
 
     @property
-    def distance(self) -> Any:
-        ...
+    def distance(self) -> float:
+        """None( (carla.Landmark)arg1) -> float :
+None( (carla.Landmark)arg1) -> float :"""
 
     @property
-    def h_offset(self) -> Any:
-        ...
+    def h_offset(self) -> float:
+        """None( (carla.Landmark)arg1) -> float :
+None( (carla.Landmark)arg1) -> float :"""
 
     @property
-    def height(self) -> Any:
-        ...
+    def height(self) -> float:
+        """None( (carla.Landmark)arg1) -> float :
+None( (carla.Landmark)arg1) -> float :"""
 
     @property
-    def id(self) -> Any:
-        ...
+    def id(self) -> str:
+        """None( (carla.Landmark)arg1) -> str :
+None( (carla.Landmark)arg1) -> str :"""
 
     @property
-    def is_dynamic(self) -> Any:
-        ...
+    def is_dynamic(self) -> bool:
+        """None( (carla.Landmark)arg1) -> bool :
+None( (carla.Landmark)arg1) -> bool :"""
 
     @property
-    def name(self) -> Any:
-        ...
+    def name(self) -> str:
+        """None( (carla.Landmark)arg1) -> str :
+None( (carla.Landmark)arg1) -> str :"""
 
     @property
-    def orientation(self) -> Any:
-        ...
+    def orientation(self) -> LandmarkOrientation:
+        """None( (carla.Landmark)arg1) -> carla.LandmarkOrientation :
+None( (carla.Landmark)arg1) -> carla.LandmarkOrientation :"""
 
     @property
-    def pitch(self) -> Any:
-        ...
+    def pitch(self) -> float:
+        """None( (carla.Landmark)arg1) -> float :
+None( (carla.Landmark)arg1) -> float :"""
 
     @property
-    def road_id(self) -> Any:
-        ...
+    def road_id(self) -> int:
+        """None( (carla.Landmark)arg1) -> int :
+None( (carla.Landmark)arg1) -> int :"""
 
     @property
-    def roll(self) -> Any:
-        ...
+    def roll(self) -> float:
+        """None( (carla.Landmark)arg1) -> float :
+None( (carla.Landmark)arg1) -> float :"""
 
     @property
-    def s(self) -> Any:
-        ...
+    def s(self) -> float:
+        """None( (carla.Landmark)arg1) -> float :
+None( (carla.Landmark)arg1) -> float :"""
 
     @property
-    def sub_type(self) -> Any:
-        ...
+    def sub_type(self) -> str:
+        """None( (carla.Landmark)arg1) -> str :
+None( (carla.Landmark)arg1) -> str :"""
 
     @property
-    def t(self) -> Any:
-        ...
+    def t(self) -> float:
+        """None( (carla.Landmark)arg1) -> float :
+None( (carla.Landmark)arg1) -> float :"""
 
     @property
-    def text(self) -> Any:
-        ...
+    def text(self) -> str:
+        """None( (carla.Landmark)arg1) -> str :
+None( (carla.Landmark)arg1) -> str :"""
 
     @property
-    def transform(self) -> Any:
-        ...
+    def transform(self) -> Transform:
+        """None( (carla.Landmark)arg1) -> carla.Transform :
+None( (carla.Landmark)arg1) -> carla.Transform :"""
 
     @property
-    def type(self) -> Any:
-        ...
+    def type(self) -> str:
+        """None( (carla.Landmark)arg1) -> str :
+None( (carla.Landmark)arg1) -> str :"""
 
     @property
-    def unit(self) -> Any:
-        ...
+    def unit(self) -> str:
+        """None( (carla.Landmark)arg1) -> str :
+None( (carla.Landmark)arg1) -> str :"""
 
     @property
-    def value(self) -> Any:
-        ...
+    def value(self) -> float:
+        """None( (carla.Landmark)arg1) -> float :
+None( (carla.Landmark)arg1) -> float :"""
 
     @property
-    def waypoint(self) -> Any:
-        ...
+    def waypoint(self) -> Waypoint:
+        """None( (carla.Landmark)arg1) -> carla.Waypoint :
+None( (carla.Landmark)arg1) -> carla.Waypoint :"""
 
     @property
-    def width(self) -> Any:
-        ...
+    def width(self) -> float:
+        """None( (carla.Landmark)arg1) -> float :
+None( (carla.Landmark)arg1) -> float :"""
 
     @property
-    def z_offset(self) -> Any:
-        ...
+    def z_offset(self) -> float:
+        """None( (carla.Landmark)arg1) -> float :
+None( (carla.Landmark)arg1) -> float :"""
 
 class LandmarkOrientation:
     Both: ClassVar[LandmarkOrientation] = ...
@@ -1174,6 +1531,99 @@ This class cannot be instantiated from Python"""
     def __reduce__(self) -> Any:
         ...
 
+class Lane:
+
+    def __init__(self, *args, **kwargs) -> None:
+        """Raises an exception
+This class cannot be instantiated from Python"""
+
+    def get_left_lane(self, *args, **kwargs) -> Lane:
+        """get_left_lane( (Lane)arg1) -> Lane :"""
+
+    def get_next_lane(self, *args, **kwargs) -> list[Any]:
+        """get_next_lane( (Lane)arg1) -> list :"""
+
+    def get_previous_lane(self, *args, **kwargs) -> list[Any]:
+        """get_previous_lane( (Lane)arg1) -> list :"""
+
+    def get_right_lane(self, *args, **kwargs) -> Lane:
+        """get_right_lane( (Lane)arg1) -> Lane :"""
+
+    def get_road(self, *args, **kwargs) -> Road:
+        """get_road( (Lane)arg1) -> Road :"""
+
+    def get_section(self, *args, **kwargs) -> LaneSection:
+        """get_section( (Lane)arg1) -> LaneSection :"""
+
+    def get_transform(self, *args, **kwargs) -> Transform:
+        """get_transform( (Lane)arg1, (float)s) -> Transform :"""
+
+    def get_waypoint(self, *args, **kwargs) -> Waypoint:
+        """get_waypoint( (Lane)arg1, (float)s) -> Waypoint :"""
+
+    def get_waypoints(self, *args, **kwargs) -> list[Any]:
+        """get_waypoints( (Lane)arg1, (float)distance) -> list :"""
+
+    def get_width(self, *args, **kwargs) -> float:
+        """get_width( (Lane)arg1, (float)s) -> float :"""
+
+    def __eq__(self, other: object) -> bool:
+        """__eq__( (Lane)arg1, (Lane)arg2) -> bool :"""
+
+    def __hash__(self) -> int:
+        """__hash__( (Lane)arg1) -> int :"""
+
+    def __ne__(self, other: object) -> bool:
+        """__ne__( (Lane)arg1, (Lane)arg2) -> bool :"""
+
+    def __reduce__(self) -> Any:
+        ...
+
+    @property
+    def id(self) -> int:
+        """None( (carla.Lane)arg1) -> int :
+None( (carla.Lane)arg1) -> int :"""
+
+    @property
+    def is_positive_direction(self) -> bool:
+        """None( (carla.Lane)arg1) -> bool :
+None( (carla.Lane)arg1) -> bool :"""
+
+    @property
+    def is_straight(self) -> bool:
+        """None( (carla.Lane)arg1) -> bool :
+None( (carla.Lane)arg1) -> bool :"""
+
+    @property
+    def length(self) -> float:
+        """None( (carla.Lane)arg1) -> float :
+None( (carla.Lane)arg1) -> float :"""
+
+    @property
+    def level(self) -> bool:
+        """None( (carla.Lane)arg1) -> bool :
+None( (carla.Lane)arg1) -> bool :"""
+
+    @property
+    def road_id(self) -> int:
+        """None( (carla.Lane)arg1) -> int :
+None( (carla.Lane)arg1) -> int :"""
+
+    @property
+    def s_start(self) -> float:
+        """None( (carla.Lane)arg1) -> float :
+None( (carla.Lane)arg1) -> float :"""
+
+    @property
+    def section_id(self) -> int:
+        """None( (carla.Lane)arg1) -> int :
+None( (carla.Lane)arg1) -> int :"""
+
+    @property
+    def type(self) -> LaneType:
+        """None( (carla.Lane)arg1) -> carla.LaneType :
+None( (carla.Lane)arg1) -> carla.LaneType :"""
+
 class LaneChange:
     Both: ClassVar[LaneChange] = ...
     Left: ClassVar[LaneChange] = ...
@@ -1192,12 +1642,14 @@ This class cannot be instantiated from Python"""
         ...
 
     @property
-    def actor(self) -> Any:
-        ...
+    def actor(self) -> Actor:
+        """None( (carla.LaneInvasionEvent)arg1) -> carla.Actor :
+None( (carla.LaneInvasionEvent)arg1) -> carla.Actor :"""
 
     @property
-    def crossed_lane_markings(self) -> Any:
-        ...
+    def crossed_lane_markings(self) -> list[Any]:
+        """None( (carla.LaneInvasionEvent)arg1) -> list :
+None( (carla.LaneInvasionEvent)arg1) -> list :"""
 
 class LaneInvasionSensor(ClientSideSensor):
 
@@ -1218,20 +1670,24 @@ This class cannot be instantiated from Python"""
         ...
 
     @property
-    def color(self) -> Any:
-        ...
+    def color(self) -> LaneMarkingColor:
+        """None( (carla.LaneMarking)arg1) -> carla.LaneMarkingColor :
+None( (carla.LaneMarking)arg1) -> carla.LaneMarkingColor :"""
 
     @property
-    def lane_change(self) -> Any:
-        ...
+    def lane_change(self) -> LaneChange:
+        """None( (carla.LaneMarking)arg1) -> carla.LaneChange :
+None( (carla.LaneMarking)arg1) -> carla.LaneChange :"""
 
     @property
-    def type(self) -> Any:
-        ...
+    def type(self) -> LaneMarkingType:
+        """None( (carla.LaneMarking)arg1) -> carla.LaneMarkingType :
+None( (carla.LaneMarking)arg1) -> carla.LaneMarkingType :"""
 
     @property
-    def width(self) -> Any:
-        ...
+    def width(self) -> float:
+        """None( (carla.LaneMarking)arg1) -> float :
+None( (carla.LaneMarking)arg1) -> float :"""
 
 class LaneMarkingColor:
     Blue: ClassVar[LaneMarkingColor] = ...
@@ -1258,6 +1714,62 @@ class LaneMarkingType:
     SolidSolid: ClassVar[LaneMarkingType] = ...
     names: ClassVar[dict] = ...
     values: ClassVar[dict] = ...
+
+class LaneSection:
+
+    def __init__(self, *args, **kwargs) -> None:
+        """Raises an exception
+This class cannot be instantiated from Python"""
+
+    def contains_lane(self, *args, **kwargs) -> bool:
+        """contains_lane( (LaneSection)arg1, (GBufferTextureID)lane_id) -> bool :"""
+
+    def get_lane(self, *args, **kwargs) -> Lane:
+        """get_lane( (LaneSection)arg1, (GBufferTextureID)lane_id) -> Lane :"""
+
+    def get_lanes(self, *args, **kwargs) -> list[Any]:
+        """get_lanes( (LaneSection)arg1 [, (LaneType)lane_type=carla.LaneType.Driving]) -> list :"""
+
+    def get_next_section(self, *args, **kwargs) -> LaneSection:
+        """get_next_section( (LaneSection)arg1) -> LaneSection :"""
+
+    def get_previous_section(self, *args, **kwargs) -> LaneSection:
+        """get_previous_section( (LaneSection)arg1) -> LaneSection :"""
+
+    def get_road(self, *args, **kwargs) -> Road:
+        """get_road( (LaneSection)arg1) -> Road :"""
+
+    def __eq__(self, other: object) -> bool:
+        """__eq__( (LaneSection)arg1, (LaneSection)arg2) -> bool :"""
+
+    def __hash__(self) -> int:
+        """__hash__( (LaneSection)arg1) -> int :"""
+
+    def __ne__(self, other: object) -> bool:
+        """__ne__( (LaneSection)arg1, (LaneSection)arg2) -> bool :"""
+
+    def __reduce__(self) -> Any:
+        ...
+
+    @property
+    def id(self) -> int:
+        """None( (carla.LaneSection)arg1) -> int :
+None( (carla.LaneSection)arg1) -> int :"""
+
+    @property
+    def length(self) -> float:
+        """None( (carla.LaneSection)arg1) -> float :
+None( (carla.LaneSection)arg1) -> float :"""
+
+    @property
+    def road_id(self) -> int:
+        """None( (carla.LaneSection)arg1) -> int :
+None( (carla.LaneSection)arg1) -> int :"""
+
+    @property
+    def s_start(self) -> float:
+        """None( (carla.LaneSection)arg1) -> float :
+None( (carla.LaneSection)arg1) -> float :"""
 
 class LaneType:
     Any: ClassVar[LaneType] = ...
@@ -1312,7 +1824,7 @@ This class cannot be instantiated from Python"""
         """__getitem__( (LidarMeasurement)arg1, (int)arg2) -> LidarDetection :"""
 
     def __iter__(self) -> object:
-        """__iter__( (object)arg1) -> object :"""
+        """__iter__( (LidarMeasurement)arg1) -> object :"""
 
     def __len__(self) -> int:
         """__len__( (LidarMeasurement)arg1) -> int :"""
@@ -1324,16 +1836,19 @@ This class cannot be instantiated from Python"""
         """__setitem__( (LidarMeasurement)arg1, (int)arg2, (LidarDetection)arg3) -> None :"""
 
     @property
-    def channels(self) -> Any:
-        ...
+    def channels(self) -> int:
+        """None( (carla.LidarMeasurement)arg1) -> int :
+None( (carla.LidarMeasurement)arg1) -> int :"""
 
     @property
-    def horizontal_angle(self) -> Any:
-        ...
+    def horizontal_angle(self) -> float:
+        """None( (carla.LidarMeasurement)arg1) -> float :
+None( (carla.LidarMeasurement)arg1) -> float :"""
 
     @property
-    def raw_data(self) -> Any:
-        ...
+    def raw_data(self) -> object:
+        """None( (carla.LidarMeasurement)arg1) -> object :
+None( (carla.LidarMeasurement)arg1) -> object :"""
 
 class Light:
 
@@ -1363,32 +1878,39 @@ This class cannot be instantiated from Python"""
         ...
 
     @property
-    def color(self) -> Any:
-        ...
+    def color(self) -> Color:
+        """None( (carla.Light)arg1) -> carla.Color :
+None( (carla.Light)arg1) -> carla.Color :"""
 
     @property
-    def id(self) -> Any:
-        ...
+    def id(self) -> int:
+        """None( (carla.Light)arg1) -> int :
+None( (carla.Light)arg1) -> int :"""
 
     @property
-    def intensity(self) -> Any:
-        ...
+    def intensity(self) -> float:
+        """None( (carla.Light)arg1) -> float :
+None( (carla.Light)arg1) -> float :"""
 
     @property
-    def is_on(self) -> Any:
-        ...
+    def is_on(self) -> bool:
+        """None( (carla.Light)arg1) -> bool :
+None( (carla.Light)arg1) -> bool :"""
 
     @property
-    def light_group(self) -> Any:
-        ...
+    def light_group(self) -> LightGroup:
+        """None( (carla.Light)arg1) -> carla.LightGroup :
+None( (carla.Light)arg1) -> carla.LightGroup :"""
 
     @property
-    def light_state(self) -> Any:
-        ...
+    def light_state(self) -> LightState:
+        """None( (carla.Light)arg1) -> carla.LightState :
+None( (carla.Light)arg1) -> carla.LightState :"""
 
     @property
-    def location(self) -> Any:
-        ...
+    def location(self) -> Location:
+        """None( (carla.Light)arg1) -> carla.Location :
+None( (carla.Light)arg1) -> carla.Location :"""
 
 class LightGroup:
     Building: ClassVar[LightGroup] = ...
@@ -1406,7 +1928,7 @@ class LightManager:
 This class cannot be instantiated from Python"""
 
     def get_all_lights(self, *args, **kwargs) -> list[Any]:
-        """get_all_lights( (LightManager)arg1 [, (LightGroup)light_group=carla.libcarla.LightGroup.NONE]) -> list :"""
+        """get_all_lights( (LightManager)arg1 [, (LightGroup)light_group=carla.LightGroup.NONE]) -> list :"""
 
     def get_color(self, *args, **kwargs) -> list[Any]:
         """get_color( (LightManager)arg1, (object)lights) -> list :"""
@@ -1421,10 +1943,10 @@ This class cannot be instantiated from Python"""
         """get_light_state( (LightManager)arg1, (object)lights) -> list :"""
 
     def get_turned_off_lights(self, *args, **kwargs) -> list[Any]:
-        """get_turned_off_lights( (LightManager)arg1 [, (LightGroup)light_group=carla.libcarla.LightGroup.NONE]) -> list :"""
+        """get_turned_off_lights( (LightManager)arg1 [, (LightGroup)light_group=carla.LightGroup.NONE]) -> list :"""
 
     def get_turned_on_lights(self, *args, **kwargs) -> list[Any]:
-        """get_turned_on_lights( (LightManager)arg1 [, (LightGroup)light_group=carla.libcarla.LightGroup.NONE]) -> list :"""
+        """get_turned_on_lights( (LightManager)arg1 [, (LightGroup)light_group=carla.LightGroup.NONE]) -> list :"""
 
     def is_active(self, *args, **kwargs) -> list[Any]:
         """is_active( (LightManager)arg1, (object)lights) -> list :"""
@@ -1477,7 +1999,7 @@ class LightState:
 
     def __init__(self, *args, **kwargs) -> None:
         """__init__( (object)arg1) -> None :
-__init__( (object)arg1 [, (float)intensity=0.0 [, (Color)color=<carla.libcarla.Color object at 0x0000015F8F128C80> [, (LightGroup)group=carla.libcarla.LightGroup.NONE [, (bool)active=False]]]]) -> None :"""
+__init__( (object)arg1 [, (float)intensity=0.0 [, (Color)color=<carla.Color object at 0x0000022E78DF0190> [, (LightGroup)group=carla.LightGroup.NONE [, (bool)active=False]]]]) -> None :"""
 
     def __reduce__(self) -> Any:
         ...
@@ -1496,14 +2018,21 @@ __init__( (object)arg1, (Vector3D)rhs) -> None :"""
     def distance(self, *args, **kwargs) -> float:
         """distance( (Location)arg1, (Location)location) -> float :"""
 
+    @staticmethod
+    def from_right_handed(*args, **kwargs) -> Location:
+        """from_right_handed( (RightHandedVector3D)location) -> Location :"""
+
+    def to_right_handed(self, *args, **kwargs) -> RightHandedVector3D:
+        """to_right_handed( (Location)arg1) -> RightHandedVector3D :"""
+
     def __abs__(self) -> Vector3D:
         """__abs__( (Location)arg1) -> Vector3D :"""
 
     def __eq__(self, other: object) -> bool:
-        """__eq__( (Location)arg1, (Location)arg2) -> bool :"""
+        """__eq__( (Location)arg1, (Vector3D)arg2) -> bool :"""
 
     def __ne__(self, other: object) -> bool:
-        """__ne__( (Location)arg1, (Location)arg2) -> bool :"""
+        """__ne__( (Location)arg1, (Vector3D)arg2) -> bool :"""
 
     def __reduce__(self) -> Any:
         ...
@@ -1520,7 +2049,11 @@ class Map:
         """generate_waypoints( (Map)arg1, (float)distance) -> list :"""
 
     def geolocation_to_transform(self, *args, **kwargs) -> Location:
-        """geolocation_to_transform( (Map)arg1, (GeoLocation)geo_location) -> Location :"""
+        """geolocation_to_transform( (Map)arg1, (GeoLocation)geo_location) -> Location :
+geolocation_to_transform( (Map)arg1, (GeoLocation)geo_location, (GeoProjectionTM)projection) -> Location :
+geolocation_to_transform( (Map)arg1, (GeoLocation)geo_location, (GeoProjectionUTM)projection) -> Location :
+geolocation_to_transform( (Map)arg1, (GeoLocation)geo_location, (GeoProjectionWebMerc)projection) -> Location :
+geolocation_to_transform( (Map)arg1, (GeoLocation)geo_location, (GeoProjectionLCC2SP)projection) -> Location :"""
 
     def get_all_landmarks(self, *args, **kwargs) -> list[Any]:
         """get_all_landmarks( (Map)arg1) -> list :"""
@@ -1531,20 +2064,35 @@ class Map:
     def get_all_landmarks_of_type(self, *args, **kwargs) -> list[Any]:
         """get_all_landmarks_of_type( (Map)arg1, (str)type) -> list :"""
 
-    def get_all_road_marks(self, *args, **kwargs) -> list[Any]:
-        """get_all_road_marks( (Map)arg1) -> list :"""
-
-    def get_all_road_marks_of_type(self, *args, **kwargs) -> list[Any]:
-        """get_all_road_marks_of_type( (Map)arg1, (str)type) -> list :"""
-
     def get_crosswalks(self, *args, **kwargs) -> list[Any]:
         """get_crosswalks( (Map)arg1) -> list :"""
+
+    def get_geoprojection(self, *args, **kwargs) -> object:
+        """get_geoprojection( (Map)arg1) -> object :"""
+
+    def get_georeference(self, *args, **kwargs) -> GeoLocation:
+        """get_georeference( (Map)arg1) -> GeoLocation :"""
+
+    def get_junction_by_id(self, *args, **kwargs) -> Junction:
+        """get_junction_by_id( (Map)arg1, (GBufferTextureID)junction_id) -> Junction :"""
+
+    def get_junctions(self, *args, **kwargs) -> list[Any]:
+        """get_junctions( (Map)arg1) -> list :"""
 
     def get_landmark_group(self, *args, **kwargs) -> list[Any]:
         """get_landmark_group( (Map)arg1, (Landmark)landmark) -> list :"""
 
-    def get_road_marks_from_id(self, *args, **kwargs) -> list[Any]:
-        """get_road_marks_from_id( (Map)arg1, (str)opendrive_id) -> list :"""
+    def get_lane(self, *args, **kwargs) -> Lane:
+        """get_lane( (Map)arg1, (int)road_id, (int)section_id, (GBufferTextureID)lane_id) -> Lane :"""
+
+    def get_lane_section(self, *args, **kwargs) -> LaneSection:
+        """get_lane_section( (Map)arg1, (int)road_id, (int)section_id) -> LaneSection :"""
+
+    def get_road(self, *args, **kwargs) -> Road:
+        """get_road( (Map)arg1, (int)road_id) -> Road :"""
+
+    def get_roads(self, *args, **kwargs) -> list[Any]:
+        """get_roads( (Map)arg1) -> list :"""
 
     def get_spawn_points(self, *args, **kwargs) -> list[Any]:
         """get_spawn_points( (Map)arg1) -> list :"""
@@ -1553,7 +2101,7 @@ class Map:
         """get_topology( (Map)arg1) -> list :"""
 
     def get_waypoint(self, *args, **kwargs) -> Waypoint:
-        """get_waypoint( (Map)arg1, (Location)location [, (bool)project_to_road=True [, (GBufferTextureID)lane_type=carla.libcarla.LaneType.Driving]]) -> Waypoint :"""
+        """get_waypoint( (Map)arg1, (Location)location [, (bool)project_to_road=True [, (GBufferTextureID)lane_type=carla.LaneType.Driving]]) -> Waypoint :"""
 
     def get_waypoint_xodr(self, *args, **kwargs) -> Waypoint:
         """get_waypoint_xodr( (Map)arg1, (int)road_id, (GBufferTextureID)lane_id, (float)s) -> Waypoint :"""
@@ -1565,14 +2113,19 @@ class Map:
         """to_opendrive( (Map)arg1) -> str :"""
 
     def transform_to_geolocation(self, *args, **kwargs) -> GeoLocation:
-        """transform_to_geolocation( (Map)arg1, (Location)location) -> GeoLocation :"""
+        """transform_to_geolocation( (Map)arg1, (Location)location) -> GeoLocation :
+transform_to_geolocation( (Map)arg1, (Location)location, (GeoProjectionTM)projection) -> GeoLocation :
+transform_to_geolocation( (Map)arg1, (Location)location, (GeoProjectionUTM)projection) -> GeoLocation :
+transform_to_geolocation( (Map)arg1, (Location)location, (GeoProjectionWebMerc)projection) -> GeoLocation :
+transform_to_geolocation( (Map)arg1, (Location)location, (GeoProjectionLCC2SP)projection) -> GeoLocation :"""
 
     def __reduce__(self) -> Any:
         ...
 
     @property
-    def name(self) -> Any:
-        ...
+    def name(self) -> str:
+        """None( (carla.Map)arg1) -> str :
+None( (carla.Map)arg1) -> str :"""
 
 class MapLayer:
     All: ClassVar[MapLayer] = ...
@@ -1588,6 +2141,27 @@ class MapLayer:
     Walls: ClassVar[MapLayer] = ...
     names: ClassVar[dict] = ...
     values: ClassVar[dict] = ...
+
+    def __and__(self, other) -> Any:
+        ...
+
+    def __invert__(self) -> Any:
+        ...
+
+    def __or__(self, other) -> Any:
+        ...
+
+    def __rand__(self, other) -> Any:
+        ...
+
+    def __ror__(self, other) -> Any:
+        ...
+
+    def __rxor__(self, other) -> Any:
+        ...
+
+    def __xor__(self, other) -> Any:
+        ...
 
 class MaterialParameter:
     AO_Roughness_Metallic_Emissive: ClassVar[MaterialParameter] = ...
@@ -1607,16 +2181,19 @@ This class cannot be instantiated from Python"""
         ...
 
     @property
-    def actor(self) -> Any:
-        ...
+    def actor(self) -> Actor:
+        """None( (carla.ObstacleDetectionEvent)arg1) -> carla.Actor :
+None( (carla.ObstacleDetectionEvent)arg1) -> carla.Actor :"""
 
     @property
-    def distance(self) -> Any:
-        ...
+    def distance(self) -> float:
+        """None( (carla.ObstacleDetectionEvent)arg1) -> float :
+None( (carla.ObstacleDetectionEvent)arg1) -> float :"""
 
     @property
-    def other_actor(self) -> Any:
-        ...
+    def other_actor(self) -> Actor:
+        """None( (carla.ObstacleDetectionEvent)arg1) -> carla.Actor :
+None( (carla.ObstacleDetectionEvent)arg1) -> carla.Actor :"""
 
 class OpendriveGenerationParameters:
     __instance_size__: ClassVar[int] = ...
@@ -1647,7 +2224,7 @@ This class cannot be instantiated from Python"""
         """__getitem__( (OpticalFlowImage)arg1, (int)arg2) -> OpticalFlowPixel :"""
 
     def __iter__(self) -> object:
-        """__iter__( (object)arg1) -> object :"""
+        """__iter__( (OpticalFlowImage)arg1) -> object :"""
 
     def __len__(self) -> int:
         """__len__( (OpticalFlowImage)arg1) -> int :"""
@@ -1659,20 +2236,24 @@ This class cannot be instantiated from Python"""
         """__setitem__( (OpticalFlowImage)arg1, (int)arg2, (OpticalFlowPixel)arg3) -> None :"""
 
     @property
-    def fov(self) -> Any:
-        ...
+    def fov(self) -> float:
+        """None( (carla.OpticalFlowImage)arg1) -> float :
+None( (carla.OpticalFlowImage)arg1) -> float :"""
 
     @property
-    def height(self) -> Any:
-        ...
+    def height(self) -> int:
+        """None( (carla.OpticalFlowImage)arg1) -> int :
+None( (carla.OpticalFlowImage)arg1) -> int :"""
 
     @property
-    def raw_data(self) -> Any:
-        ...
+    def raw_data(self) -> object:
+        """None( (carla.OpticalFlowImage)arg1) -> object :
+None( (carla.OpticalFlowImage)arg1) -> object :"""
 
     @property
-    def width(self) -> Any:
-        ...
+    def width(self) -> int:
+        """None( (carla.OpticalFlowImage)arg1) -> int :
+None( (carla.OpticalFlowImage)arg1) -> int :"""
 
 class OpticalFlowPixel:
     __instance_size__: ClassVar[int] = ...
@@ -1700,7 +2281,7 @@ This class cannot be instantiated from Python"""
 
     @staticmethod
     def convert(*args, **kwargs) -> str:
-        """convert( (str)osm_file [, (Osm2OdrSettings)settings=<carla.libcarla.Osm2OdrSettings object at 0x0000015F8D1FFD30>]) -> str :"""
+        """convert( (str)osm_file [, (Osm2OdrSettings)settings=<carla.Osm2OdrSettings object at 0x0000022E78E046D0>]) -> str :"""
 
     def __reduce__(self) -> Any:
         ...
@@ -1710,6 +2291,7 @@ class Osm2OdrSettings:
     all_junctions_with_traffic_lights: Incomplete
     center_map: Incomplete
     default_lane_width: Incomplete
+    default_sidewalk_width: Incomplete
     elevation_layer_height: Incomplete
     generate_traffic_lights: Incomplete
     offset_x: Incomplete
@@ -1725,6 +2307,58 @@ class Osm2OdrSettings:
 
     def set_traffic_light_excluded_way_types(self, *args, **kwargs) -> None:
         """set_traffic_light_excluded_way_types( (Osm2OdrSettings)arg1, (list)way_types) -> None :"""
+
+    def __reduce__(self) -> Any:
+        ...
+
+class Quaternion:
+    __instance_size__: ClassVar[int] = ...
+    w: Incomplete
+    x: Incomplete
+    y: Incomplete
+    z: Incomplete
+
+    def __init__(self, *args, **kwargs) -> None:
+        """__init__( (object)arg1) -> None :
+__init__( (object)arg1 [, (float)x=0.0 [, (float)y=0.0 [, (float)z=0.0 [, (float)w=1.0]]]]) -> None :
+__init__( (object)arg1, (Rotation)rotation) -> None :
+__init__( (object)arg1, (RightHandedRotation)rotation) -> None :"""
+
+    def conjugate(self, *args, **kwargs) -> Quaternion:
+        """conjugate( (Quaternion)arg1) -> Quaternion :"""
+
+    def get_forward_vector(self, *args, **kwargs) -> Vector3D:
+        """get_forward_vector( (Quaternion)arg1) -> Vector3D :"""
+
+    def get_right_vector(self, *args, **kwargs) -> Vector3D:
+        """get_right_vector( (Quaternion)arg1) -> Vector3D :"""
+
+    def get_up_vector(self, *args, **kwargs) -> Vector3D:
+        """get_up_vector( (Quaternion)arg1) -> Vector3D :"""
+
+    def inverse(self, *args, **kwargs) -> Quaternion:
+        """inverse( (Quaternion)arg1) -> Quaternion :"""
+
+    def length(self, *args, **kwargs) -> float:
+        """length( (Quaternion)arg1) -> float :"""
+
+    def rotator(self, *args, **kwargs) -> Rotation:
+        """rotator( (Quaternion)arg1) -> Rotation :"""
+
+    def to_right_handed_rotation(self, *args, **kwargs) -> RightHandedRotation:
+        """to_right_handed_rotation( (Quaternion)arg1) -> RightHandedRotation :"""
+
+    def unit_quaternion(self, *args, **kwargs) -> Quaternion:
+        """unit_quaternion( (Quaternion)arg1) -> Quaternion :"""
+
+    def __eq__(self, other: object) -> bool:
+        """__eq__( (Quaternion)arg1, (Quaternion)arg2) -> bool :"""
+
+    def __mul__(self, other) -> object:
+        """__mul__( (Quaternion)arg1, (Quaternion)arg2) -> object :"""
+
+    def __ne__(self, other: object) -> bool:
+        """__ne__( (Quaternion)arg1, (Quaternion)arg2) -> bool :"""
 
     def __reduce__(self) -> Any:
         ...
@@ -1755,7 +2389,7 @@ This class cannot be instantiated from Python"""
         """__getitem__( (RadarMeasurement)arg1, (int)arg2) -> RadarDetection :"""
 
     def __iter__(self) -> object:
-        """__iter__( (object)arg1) -> object :"""
+        """__iter__( (RadarMeasurement)arg1) -> object :"""
 
     def __len__(self) -> int:
         """__len__( (RadarMeasurement)arg1) -> int :"""
@@ -1767,88 +2401,165 @@ This class cannot be instantiated from Python"""
         """__setitem__( (RadarMeasurement)arg1, (int)arg2, (RadarDetection)arg3) -> None :"""
 
     @property
-    def raw_data(self) -> Any:
+    def raw_data(self) -> object:
+        """None( (carla.RadarMeasurement)arg1) -> object :
+None( (carla.RadarMeasurement)arg1) -> object :"""
+
+class RightHandedRotation:
+    __instance_size__: ClassVar[int] = ...
+    pitch: Incomplete
+    roll: Incomplete
+    yaw: Incomplete
+
+    def __init__(self, *args, **kwargs) -> None:
+        """__init__( (object)arg1) -> None :
+__init__( (object)arg1 [, (float)roll=0.0 [, (float)pitch=0.0 [, (float)yaw=0.0]]]) -> None :"""
+
+    def get_quaternion(self, *args, **kwargs) -> Quaternion:
+        """get_quaternion( (RightHandedRotation)arg1) -> Quaternion :"""
+
+    def __eq__(self, other: object) -> bool:
+        """__eq__( (RightHandedRotation)arg1, (RightHandedRotation)arg2) -> bool :"""
+
+    def __ne__(self, other: object) -> bool:
+        """__ne__( (RightHandedRotation)arg1, (RightHandedRotation)arg2) -> bool :"""
+
+    def __reduce__(self) -> Any:
         ...
 
-class RoadMark:
+class RightHandedTransform:
+    __instance_size__: ClassVar[int] = ...
+    location: Incomplete
+    rotation: Incomplete
+
+    def __init__(self, *args, **kwargs) -> None:
+        """__init__( (object)arg1) -> None :
+__init__( (object)arg1 [, (RightHandedVector3D)location=<carla.RightHandedVector3D object at 0x0000022E774D3610> [, (RightHandedRotation)rotation=<carla.RightHandedRotation object at 0x0000022E774D37D0>]]) -> None :"""
+
+    def get_matrix(self, *args, **kwargs) -> list[Any]:
+        """get_matrix( (RightHandedTransform)arg1) -> list :"""
+
+    def get_quaternion(self, *args, **kwargs) -> Quaternion:
+        """get_quaternion( (RightHandedTransform)arg1) -> Quaternion :"""
+
+    def __eq__(self, other: object) -> bool:
+        """__eq__( (RightHandedTransform)arg1, (RightHandedTransform)arg2) -> bool :"""
+
+    def __ne__(self, other: object) -> bool:
+        """__ne__( (RightHandedTransform)arg1, (RightHandedTransform)arg2) -> bool :"""
+
+    def __reduce__(self) -> Any:
+        ...
+
+class RightHandedVector3D:
+    __instance_size__: ClassVar[int] = ...
+    x: Incomplete
+    y: Incomplete
+    z: Incomplete
+
+    def __init__(self, *args, **kwargs) -> None:
+        """__init__( (object)arg1) -> None :
+__init__( (object)arg1 [, (float)x=0.0 [, (float)y=0.0 [, (float)z=0.0]]]) -> None :"""
+
+    def to_left_handed(self, *args, **kwargs) -> Vector3D:
+        """to_left_handed( (RightHandedVector3D)arg1) -> Vector3D :"""
+
+    def __reduce__(self) -> Any:
+        ...
+
+class Road:
 
     def __init__(self, *args, **kwargs) -> None:
         """Raises an exception
 This class cannot be instantiated from Python"""
 
+    def get_junction(self, *args, **kwargs) -> Junction:
+        """get_junction( (Road)arg1) -> Junction :"""
+
+    def get_lane(self, *args, **kwargs) -> Lane:
+        """get_lane( (Road)arg1, (int)section_id, (GBufferTextureID)lane_id) -> Lane :"""
+
+    def get_lane_at(self, *args, **kwargs) -> Lane:
+        """get_lane_at( (Road)arg1, (float)s, (GBufferTextureID)lane_id) -> Lane :"""
+
+    def get_lanes(self, *args, **kwargs) -> list[Any]:
+        """get_lanes( (Road)arg1, (float)s [, (LaneType)lane_type=carla.LaneType.Driving]) -> list :"""
+
+    def get_next_road(self, *args, **kwargs) -> list[Any]:
+        """get_next_road( (Road)arg1) -> list :"""
+
+    def get_previous_road(self, *args, **kwargs) -> list[Any]:
+        """get_previous_road( (Road)arg1) -> list :"""
+
+    def get_section(self, *args, **kwargs) -> LaneSection:
+        """get_section( (Road)arg1, (int)section_id) -> LaneSection :"""
+
+    def get_section_at(self, *args, **kwargs) -> LaneSection:
+        """get_section_at( (Road)arg1, (float)s) -> LaneSection :"""
+
+    def get_sections(self, *args, **kwargs) -> list[Any]:
+        """get_sections( (Road)arg1) -> list :"""
+
+    def get_transform_at(self, *args, **kwargs) -> Transform:
+        """get_transform_at( (Road)arg1, (float)s) -> Transform :"""
+
+    def get_waypoints(self, *args, **kwargs) -> list[Any]:
+        """get_waypoints( (Road)arg1, (float)distance [, (LaneType)lane_type=carla.LaneType.Driving]) -> list :"""
+
+    def get_waypoints_at(self, *args, **kwargs) -> list[Any]:
+        """get_waypoints_at( (Road)arg1, (float)s [, (LaneType)lane_type=carla.LaneType.Driving]) -> list :"""
+
+    def __eq__(self, other: object) -> bool:
+        """__eq__( (Road)arg1, (Road)arg2) -> bool :"""
+
+    def __hash__(self) -> int:
+        """__hash__( (Road)arg1) -> int :"""
+
+    def __ne__(self, other: object) -> bool:
+        """__ne__( (Road)arg1, (Road)arg2) -> bool :"""
+
     def __reduce__(self) -> Any:
         ...
 
     @property
-    def distance(self) -> Any:
-        ...
+    def id(self) -> int:
+        """None( (carla.Road)arg1) -> int :
+None( (carla.Road)arg1) -> int :"""
 
     @property
-    def heading(self) -> Any:
-        ...
+    def is_junction(self) -> bool:
+        """None( (carla.Road)arg1) -> bool :
+None( (carla.Road)arg1) -> bool :"""
 
     @property
-    def id(self) -> Any:
-        ...
+    def is_rht(self) -> bool:
+        """None( (carla.Road)arg1) -> bool :
+None( (carla.Road)arg1) -> bool :"""
 
     @property
-    def length(self) -> Any:
-        ...
+    def junction_id(self) -> int:
+        """None( (carla.Road)arg1) -> int :
+None( (carla.Road)arg1) -> int :"""
 
     @property
-    def name(self) -> Any:
-        ...
+    def length(self) -> float:
+        """None( (carla.Road)arg1) -> float :
+None( (carla.Road)arg1) -> float :"""
 
     @property
-    def orientation(self) -> Any:
-        ...
+    def name(self) -> str:
+        """None( (carla.Road)arg1) -> str :
+None( (carla.Road)arg1) -> str :"""
 
     @property
-    def pitch(self) -> Any:
-        ...
+    def predecessor_id(self) -> int:
+        """None( (carla.Road)arg1) -> int :
+None( (carla.Road)arg1) -> int :"""
 
     @property
-    def road_id(self) -> Any:
-        ...
-
-    @property
-    def roll(self) -> Any:
-        ...
-
-    @property
-    def s(self) -> Any:
-        ...
-
-    @property
-    def t(self) -> Any:
-        ...
-
-    @property
-    def transform(self) -> Any:
-        ...
-
-    @property
-    def type(self) -> Any:
-        ...
-
-    @property
-    def waypoint(self) -> Any:
-        ...
-
-    @property
-    def width(self) -> Any:
-        ...
-
-    @property
-    def z_offset(self) -> Any:
-        ...
-
-class RoadMarkOrientation:
-    Both: ClassVar[RoadMarkOrientation] = ...
-    Negative: ClassVar[RoadMarkOrientation] = ...
-    Positive: ClassVar[RoadMarkOrientation] = ...
-    names: ClassVar[dict] = ...
-    values: ClassVar[dict] = ...
+    def successor_id(self) -> int:
+        """None( (carla.Road)arg1) -> int :
+None( (carla.Road)arg1) -> int :"""
 
 class Rotation:
     __instance_size__: ClassVar[int] = ...
@@ -1860,14 +2571,24 @@ class Rotation:
         """__init__( (object)arg1) -> None :
 __init__( (object)arg1 [, (float)pitch=0.0 [, (float)yaw=0.0 [, (float)roll=0.0]]]) -> None :"""
 
+    @staticmethod
+    def from_right_handed(*args, **kwargs) -> Rotation:
+        """from_right_handed( (RightHandedRotation)rotation) -> Rotation :"""
+
     def get_forward_vector(self, *args, **kwargs) -> Vector3D:
         """get_forward_vector( (Rotation)arg1) -> Vector3D :"""
+
+    def get_normalized(self, *args, **kwargs) -> Rotation:
+        """get_normalized( (Rotation)arg1) -> Rotation :"""
 
     def get_right_vector(self, *args, **kwargs) -> Vector3D:
         """get_right_vector( (Rotation)arg1) -> Vector3D :"""
 
     def get_up_vector(self, *args, **kwargs) -> Vector3D:
         """get_up_vector( (Rotation)arg1) -> Vector3D :"""
+
+    def to_right_handed(self, *args, **kwargs) -> RightHandedRotation:
+        """to_right_handed( (Rotation)arg1) -> RightHandedRotation :"""
 
     def __eq__(self, other: object) -> bool:
         """__eq__( (Rotation)arg1, (Rotation)arg2) -> bool :"""
@@ -1907,7 +2628,7 @@ This class cannot be instantiated from Python"""
         """__getitem__( (SemanticLidarMeasurement)arg1, (int)arg2) -> SemanticLidarDetection :"""
 
     def __iter__(self) -> object:
-        """__iter__( (object)arg1) -> object :"""
+        """__iter__( (SemanticLidarMeasurement)arg1) -> object :"""
 
     def __len__(self) -> int:
         """__len__( (SemanticLidarMeasurement)arg1) -> int :"""
@@ -1919,16 +2640,19 @@ This class cannot be instantiated from Python"""
         """__setitem__( (SemanticLidarMeasurement)arg1, (int)arg2, (SemanticLidarDetection)arg3) -> None :"""
 
     @property
-    def channels(self) -> Any:
-        ...
+    def channels(self) -> int:
+        """None( (carla.SemanticLidarMeasurement)arg1) -> int :
+None( (carla.SemanticLidarMeasurement)arg1) -> int :"""
 
     @property
-    def horizontal_angle(self) -> Any:
-        ...
+    def horizontal_angle(self) -> float:
+        """None( (carla.SemanticLidarMeasurement)arg1) -> float :
+None( (carla.SemanticLidarMeasurement)arg1) -> float :"""
 
     @property
-    def raw_data(self) -> Any:
-        ...
+    def raw_data(self) -> object:
+        """None( (carla.SemanticLidarMeasurement)arg1) -> object :
+None( (carla.SemanticLidarMeasurement)arg1) -> object :"""
 
 class Sensor(Actor):
 
@@ -1958,20 +2682,19 @@ This class cannot be instantiated from Python"""
         ...
 
     @property
-    def frame(self) -> Any:
-        ...
+    def frame(self) -> int:
+        """None( (carla.SensorData)arg1) -> int :
+None( (carla.SensorData)arg1) -> int :"""
 
     @property
-    def frame_number(self) -> Any:
-        ...
+    def timestamp(self) -> float:
+        """None( (carla.SensorData)arg1) -> float :
+None( (carla.SensorData)arg1) -> float :"""
 
     @property
-    def timestamp(self) -> Any:
-        ...
-
-    @property
-    def transform(self) -> Any:
-        ...
+    def transform(self) -> Transform:
+        """None( (carla.SensorData)arg1) -> carla.Transform :
+None( (carla.SensorData)arg1) -> carla.Transform :"""
 
 class ServerSideSensor(Sensor):
 
@@ -1985,12 +2708,6 @@ This class cannot be instantiated from Python"""
     def enable_for_ros(self, *args, **kwargs) -> None:
         """enable_for_ros( (ServerSideSensor)arg1) -> None :"""
 
-    def enable_gbuffers(self, *args, **kwargs) -> None:
-        """enable_gbuffers( (ServerSideSensor)arg1, (bool)enable) -> None :"""
-
-    def get_ignored_vehicles(self, *args, **kwargs) -> object:
-        """get_ignored_vehicles( (ServerSideSensor)arg1) -> object :"""
-
     def is_enabled_for_ros(self, *args, **kwargs) -> bool:
         """is_enabled_for_ros( (ServerSideSensor)arg1) -> bool :"""
 
@@ -2001,10 +2718,7 @@ This class cannot be instantiated from Python"""
         """listen_to_gbuffer( (ServerSideSensor)arg1, (int)gbuffer_id, (object)callback) -> None :"""
 
     def send(self, *args, **kwargs) -> None:
-        """send( (ServerSideSensor)arg1, (str)message) -> None :"""
-
-    def set_ignored_vehicles(self, *args, **kwargs) -> None:
-        """set_ignored_vehicles( (ServerSideSensor)arg1, (list)vehicle_ids) -> None :"""
+        """send( (ServerSideSensor)arg1, (CustomV2XBytes)message) -> None :"""
 
     def stop_gbuffer(self, *args, **kwargs) -> None:
         """stop_gbuffer( (ServerSideSensor)arg1, (int)gbuffer_id) -> None :"""
@@ -2032,12 +2746,14 @@ __init__( (object)arg1, (int)arg2, (int)arg3) -> None :"""
         ...
 
     @property
-    def height(self) -> Any:
-        ...
+    def height(self) -> int:
+        """None( (carla.TextureColor)arg1) -> int :
+None( (carla.TextureColor)arg1) -> int :"""
 
     @property
-    def width(self) -> Any:
-        ...
+    def width(self) -> int:
+        """None( (carla.TextureColor)arg1) -> int :
+None( (carla.TextureColor)arg1) -> int :"""
 
 class TextureFloatColor:
     __instance_size__: ClassVar[int] = ...
@@ -2059,19 +2775,20 @@ __init__( (object)arg1, (int)arg2, (int)arg3) -> None :"""
         ...
 
     @property
-    def height(self) -> Any:
-        ...
+    def height(self) -> int:
+        """None( (carla.TextureFloatColor)arg1) -> int :
+None( (carla.TextureFloatColor)arg1) -> int :"""
 
     @property
-    def width(self) -> Any:
-        ...
+    def width(self) -> int:
+        """None( (carla.TextureFloatColor)arg1) -> int :
+None( (carla.TextureFloatColor)arg1) -> int :"""
 
 class Timestamp:
     __instance_size__: ClassVar[int] = ...
     delta_seconds: Incomplete
     elapsed_seconds: Incomplete
     frame: Incomplete
-    frame_count: Incomplete
     platform_timestamp: Incomplete
 
     def __init__(self, *args, **kwargs) -> None:
@@ -2096,9 +2813,6 @@ This class cannot be instantiated from Python"""
     def freeze(self, *args, **kwargs) -> None:
         """freeze( (TrafficLight)arg1, (bool)freeze) -> None :"""
 
-    def get_affected_lane_waypoints(self, *args, **kwargs) -> list[Any]:
-        """get_affected_lane_waypoints( (TrafficLight)arg1) -> list :"""
-
     def get_elapsed_time(self, *args, **kwargs) -> float:
         """get_elapsed_time( (TrafficLight)arg1) -> float :"""
 
@@ -2111,9 +2825,6 @@ This class cannot be instantiated from Python"""
     def get_light_boxes(self, *args, **kwargs) -> list[Any]:
         """get_light_boxes( (TrafficLight)arg1) -> list :"""
 
-    def get_opendrive_id(self, *args, **kwargs) -> str:
-        """get_opendrive_id( (TrafficLight)arg1) -> str :"""
-
     def get_pole_index(self, *args, **kwargs) -> int:
         """get_pole_index( (TrafficLight)arg1) -> int :"""
 
@@ -2122,9 +2833,6 @@ This class cannot be instantiated from Python"""
 
     def get_state(self, *args, **kwargs) -> TrafficLightState:
         """get_state( (TrafficLight)arg1) -> TrafficLightState :"""
-
-    def get_stop_waypoints(self, *args, **kwargs) -> list[Any]:
-        """get_stop_waypoints( (TrafficLight)arg1) -> list :"""
 
     def get_yellow_time(self, *args, **kwargs) -> float:
         """get_yellow_time( (TrafficLight)arg1) -> float :"""
@@ -2151,8 +2859,9 @@ This class cannot be instantiated from Python"""
         ...
 
     @property
-    def state(self) -> Any:
-        ...
+    def state(self) -> TrafficLightState:
+        """None( (carla.TrafficLight)arg1) -> carla.TrafficLightState :
+None( (carla.TrafficLight)arg1) -> carla.TrafficLightState :"""
 
 class TrafficLightState:
     Green: ClassVar[TrafficLightState] = ...
@@ -2193,6 +2902,9 @@ This class cannot be instantiated from Python"""
     def global_lane_offset(self, *args, **kwargs) -> None:
         """global_lane_offset( (TrafficManager)arg1, (float)offset) -> None :"""
 
+    def global_large_vehicle_wide_turn(self, *args, **kwargs) -> None:
+        """global_large_vehicle_wide_turn( (TrafficManager)arg1, (bool)enable) -> None :"""
+
     def global_percentage_speed_difference(self, *args, **kwargs) -> None:
         """global_percentage_speed_difference( (TrafficManager)arg1, (float)percentage) -> None :"""
 
@@ -2217,9 +2929,6 @@ This class cannot be instantiated from Python"""
     def random_right_lanechange_percentage(self, *args, **kwargs) -> None:
         """random_right_lanechange_percentage( (TrafficManager)arg1, (Actor)actor, (float)percentage) -> None :"""
 
-    def set_boundaries_respawn_dormant_vehicles(self, *args, **kwargs) -> None:
-        """set_boundaries_respawn_dormant_vehicles( (TrafficManager)arg1, (float)lower_bound, (float)upper_bound) -> None :"""
-
     def set_desired_speed(self, *args, **kwargs) -> None:
         """set_desired_speed( (TrafficManager)arg1, (Actor)actor, (float)speed) -> None :"""
 
@@ -2241,9 +2950,6 @@ This class cannot be instantiated from Python"""
     def set_random_device_seed(self, *args, **kwargs) -> None:
         """set_random_device_seed( (TrafficManager)arg1, (int)value) -> None :"""
 
-    def set_respawn_dormant_vehicles(self, *args, **kwargs) -> None:
-        """set_respawn_dormant_vehicles( (TrafficManager)arg1, (bool)mode_switch) -> None :"""
-
     def set_route(self, *args, **kwargs) -> None:
         """set_route( (TrafficManager)arg1, (Actor)actor, (list)path [, (bool)empty_buffer=True]) -> None :"""
 
@@ -2259,6 +2965,9 @@ This class cannot be instantiated from Python"""
     def vehicle_lane_offset(self, *args, **kwargs) -> None:
         """vehicle_lane_offset( (TrafficManager)arg1, (Actor)actor, (float)offset) -> None :"""
 
+    def vehicle_large_vehicle_wide_turn(self, *args, **kwargs) -> None:
+        """vehicle_large_vehicle_wide_turn( (TrafficManager)arg1, (Actor)actor, (bool)enable) -> None :"""
+
     def vehicle_percentage_speed_difference(self, *args, **kwargs) -> None:
         """vehicle_percentage_speed_difference( (TrafficManager)arg1, (Actor)actor, (float)percentage) -> None :"""
 
@@ -2271,12 +2980,22 @@ class TrafficSign(Actor):
         """Raises an exception
 This class cannot be instantiated from Python"""
 
+    def get_affected_lane_waypoints(self, *args, **kwargs) -> list[Any]:
+        """get_affected_lane_waypoints( (TrafficSign)arg1) -> list :"""
+
+    def get_opendrive_id(self, *args, **kwargs) -> str:
+        """get_opendrive_id( (TrafficSign)arg1) -> str :"""
+
+    def get_stop_waypoints(self, *args, **kwargs) -> list[Any]:
+        """get_stop_waypoints( (TrafficSign)arg1) -> list :"""
+
     def __reduce__(self) -> Any:
         ...
 
     @property
-    def trigger_volume(self) -> Any:
-        ...
+    def trigger_volume(self) -> BoundingBox:
+        """None( (carla.TrafficSign)arg1) -> carla.BoundingBox :
+None( (carla.TrafficSign)arg1) -> carla.BoundingBox :"""
 
 class Transform:
     __instance_size__: ClassVar[int] = ...
@@ -2285,7 +3004,11 @@ class Transform:
 
     def __init__(self, *args, **kwargs) -> None:
         """__init__( (object)arg1) -> None :
-__init__( (object)arg1 [, (Location)location=<carla.libcarla.Location object at 0x0000015F8F1284A0> [, (Rotation)rotation=<carla.libcarla.Rotation object at 0x0000015F8F1283C0>]]) -> None :"""
+__init__( (object)arg1 [, (Location)location=<carla.Location object at 0x0000022E774D3840> [, (Rotation)rotation=<carla.Rotation object at 0x0000022E774D35A0>]]) -> None :"""
+
+    @staticmethod
+    def from_right_handed(*args, **kwargs) -> Transform:
+        """from_right_handed( (RightHandedTransform)transform) -> Transform :"""
 
     def get_forward_vector(self, *args, **kwargs) -> Vector3D:
         """get_forward_vector( (Transform)arg1) -> Vector3D :"""
@@ -2302,8 +3025,8 @@ __init__( (object)arg1 [, (Location)location=<carla.libcarla.Location object at 
     def get_up_vector(self, *args, **kwargs) -> Vector3D:
         """get_up_vector( (Transform)arg1) -> Vector3D :"""
 
-    def inverse_transform(self, *args, **kwargs) -> Vector3D:
-        """inverse_transform( (Transform)arg1, (Vector3D)in_point) -> Vector3D :"""
+    def to_right_handed(self, *args, **kwargs) -> RightHandedTransform:
+        """to_right_handed( (Transform)arg1) -> RightHandedTransform :"""
 
     def transform(self, *args, **kwargs) -> Any:
         """transform( (Transform)arg1, (list)arg2) -> None :
@@ -2334,7 +3057,7 @@ __init__( (object)arg1 [, (float)x=0.0 [, (float)y=0.0]]) -> None :"""
         """length( (Vector2D)arg1) -> float :"""
 
     def make_unit_vector(self, *args, **kwargs) -> Vector2D:
-        """make_unit_vector( (Vector2D)arg1) -> Vector2D :"""
+        """make_unit_vector( (Vector2D)arg1 [, (float)epsilon=2.384185791015625e-07]) -> Vector2D :"""
 
     def squared_length(self, *args, **kwargs) -> float:
         """squared_length( (Vector2D)arg1) -> float :"""
@@ -2346,16 +3069,16 @@ __init__( (object)arg1 [, (float)x=0.0 [, (float)y=0.0]]) -> None :"""
         """__eq__( (Vector2D)arg1, (Vector2D)arg2) -> bool :"""
 
     def __iadd__(self, other) -> object:
-        """__iadd__( (object)arg1, (Vector2D)arg2) -> object :"""
+        """__iadd__( (Vector2D)arg1, (Vector2D)arg2) -> object :"""
 
     def __idiv__(self, *args, **kwargs) -> object:
-        """__idiv__( (object)arg1, (float)arg2) -> object :"""
+        """__idiv__( (Vector2D)arg1, (float)arg2) -> object :"""
 
     def __imul__(self, other) -> object:
-        """__imul__( (object)arg1, (float)arg2) -> object :"""
+        """__imul__( (Vector2D)arg1, (float)arg2) -> object :"""
 
     def __isub__(self, other) -> object:
-        """__isub__( (object)arg1, (Vector2D)arg2) -> object :"""
+        """__isub__( (Vector2D)arg1, (Vector2D)arg2) -> object :"""
 
     def __mul__(self, other) -> object:
         """__mul__( (Vector2D)arg1, (float)arg2) -> object :"""
@@ -2417,7 +3140,7 @@ __init__( (object)arg1, (Location)rhs) -> None :"""
         """length( (Vector3D)arg1) -> float :"""
 
     def make_unit_vector(self, *args, **kwargs) -> Vector3D:
-        """make_unit_vector( (Vector3D)arg1) -> Vector3D :"""
+        """make_unit_vector( (Vector3D)arg1 [, (float)epsilon=2.384185791015625e-07]) -> Vector3D :"""
 
     def squared_length(self, *args, **kwargs) -> float:
         """squared_length( (Vector3D)arg1) -> float :"""
@@ -2432,16 +3155,16 @@ __init__( (object)arg1, (Location)rhs) -> None :"""
         """__eq__( (Vector3D)arg1, (Vector3D)arg2) -> bool :"""
 
     def __iadd__(self, other) -> object:
-        """__iadd__( (object)arg1, (Vector3D)arg2) -> object :"""
+        """__iadd__( (Vector3D)arg1, (Vector3D)arg2) -> object :"""
 
     def __idiv__(self, *args, **kwargs) -> object:
-        """__idiv__( (object)arg1, (float)arg2) -> object :"""
+        """__idiv__( (Vector3D)arg1, (float)arg2) -> object :"""
 
     def __imul__(self, other) -> object:
-        """__imul__( (object)arg1, (float)arg2) -> object :"""
+        """__imul__( (Vector3D)arg1, (float)arg2) -> object :"""
 
     def __isub__(self, other) -> object:
-        """__isub__( (object)arg1, (Vector3D)arg2) -> object :"""
+        """__isub__( (Vector3D)arg1, (Vector3D)arg2) -> object :"""
 
     def __mul__(self, other) -> object:
         """__mul__( (Vector3D)arg1, (float)arg2) -> object :"""
@@ -2463,6 +3186,239 @@ __init__( (object)arg1, (Location)rhs) -> None :"""
 
     def __truediv__(self, other) -> object:
         """__truediv__( (Vector3D)arg1, (float)arg2) -> object :"""
+
+class VectorOfBones:
+    __instance_size__: ClassVar[int] = ...
+
+    def __init__(self, *args, **kwargs) -> None:
+        """__init__( (object)arg1) -> None :
+__init__( (object)arg1) -> None :"""
+
+    def append(self, *args, **kwargs) -> None:
+        """append( (VectorOfBones)arg1, (object)arg2) -> None :"""
+
+    def extend(self, *args, **kwargs) -> None:
+        """extend( (VectorOfBones)arg1, (object)arg2) -> None :"""
+
+    def __contains__(self, other) -> bool:
+        """__contains__( (VectorOfBones)arg1, (object)arg2) -> bool :"""
+
+    def __delitem__(self, other) -> None:
+        """__delitem__( (VectorOfBones)arg1, (object)arg2) -> None :"""
+
+    def __getitem__(self, index) -> object:
+        """__getitem__( (VectorOfBones)arg1, (object)arg2) -> object :"""
+
+    def __iter__(self) -> object:
+        """__iter__( (VectorOfBones)arg1) -> object :"""
+
+    def __len__(self) -> int:
+        """__len__( (VectorOfBones)arg1) -> int :"""
+
+    def __reduce__(self) -> Any:
+        ...
+
+    def __setitem__(self, index, object) -> None:
+        """__setitem__( (VectorOfBones)arg1, (object)arg2, (object)arg3) -> None :"""
+
+class VectorOfBonesOut:
+    __instance_size__: ClassVar[int] = ...
+
+    def __init__(self, *args, **kwargs) -> None:
+        """__init__( (object)arg1) -> None :
+__init__( (object)arg1) -> None :"""
+
+    def append(self, *args, **kwargs) -> None:
+        """append( (VectorOfBonesOut)arg1, (object)arg2) -> None :"""
+
+    def extend(self, *args, **kwargs) -> None:
+        """extend( (VectorOfBonesOut)arg1, (object)arg2) -> None :"""
+
+    def __contains__(self, other) -> bool:
+        """__contains__( (VectorOfBonesOut)arg1, (object)arg2) -> bool :"""
+
+    def __delitem__(self, other) -> None:
+        """__delitem__( (VectorOfBonesOut)arg1, (object)arg2) -> None :"""
+
+    def __getitem__(self, index) -> object:
+        """__getitem__( (VectorOfBonesOut)arg1, (object)arg2) -> object :"""
+
+    def __iter__(self) -> object:
+        """__iter__( (VectorOfBonesOut)arg1) -> object :"""
+
+    def __len__(self) -> int:
+        """__len__( (VectorOfBonesOut)arg1) -> int :"""
+
+    def __reduce__(self) -> Any:
+        ...
+
+    def __setitem__(self, index, object) -> None:
+        """__setitem__( (VectorOfBonesOut)arg1, (object)arg2, (object)arg3) -> None :"""
+
+class VectorOfInts:
+    __instance_size__: ClassVar[int] = ...
+
+    def __init__(self, *args, **kwargs) -> None:
+        """__init__( (object)arg1) -> None :"""
+
+    def append(self, *args, **kwargs) -> None:
+        """append( (VectorOfInts)arg1, (object)arg2) -> None :"""
+
+    def extend(self, *args, **kwargs) -> None:
+        """extend( (VectorOfInts)arg1, (object)arg2) -> None :"""
+
+    def __contains__(self, other) -> bool:
+        """__contains__( (VectorOfInts)arg1, (object)arg2) -> bool :"""
+
+    def __delitem__(self, other) -> None:
+        """__delitem__( (VectorOfInts)arg1, (object)arg2) -> None :"""
+
+    def __getitem__(self, index) -> object:
+        """__getitem__( (VectorOfInts)arg1, (object)arg2) -> object :"""
+
+    def __iter__(self) -> object:
+        """__iter__( (VectorOfInts)arg1) -> object :"""
+
+    def __len__(self) -> int:
+        """__len__( (VectorOfInts)arg1) -> int :"""
+
+    def __reduce__(self) -> Any:
+        ...
+
+    def __setitem__(self, index, object) -> None:
+        """__setitem__( (VectorOfInts)arg1, (object)arg2, (object)arg3) -> None :"""
+
+class VectorOfTransform:
+    __instance_size__: ClassVar[int] = ...
+
+    def __init__(self, *args, **kwargs) -> None:
+        """__init__( (object)arg1) -> None :"""
+
+    def append(self, *args, **kwargs) -> None:
+        """append( (VectorOfTransform)arg1, (object)arg2) -> None :"""
+
+    def extend(self, *args, **kwargs) -> None:
+        """extend( (VectorOfTransform)arg1, (object)arg2) -> None :"""
+
+    def __contains__(self, other) -> bool:
+        """__contains__( (VectorOfTransform)arg1, (object)arg2) -> bool :"""
+
+    def __delitem__(self, other) -> None:
+        """__delitem__( (VectorOfTransform)arg1, (object)arg2) -> None :"""
+
+    def __getitem__(self, index) -> object:
+        """__getitem__( (VectorOfTransform)arg1, (object)arg2) -> object :"""
+
+    def __iter__(self) -> object:
+        """__iter__( (VectorOfTransform)arg1) -> object :"""
+
+    def __len__(self) -> int:
+        """__len__( (VectorOfTransform)arg1) -> int :"""
+
+    def __reduce__(self) -> Any:
+        ...
+
+    def __setitem__(self, index, object) -> None:
+        """__setitem__( (VectorOfTransform)arg1, (object)arg2, (object)arg3) -> None :"""
+
+class VectorOfVector2D:
+    __instance_size__: ClassVar[int] = ...
+
+    def __init__(self, *args, **kwargs) -> None:
+        """__init__( (object)arg1) -> None :"""
+
+    def append(self, *args, **kwargs) -> None:
+        """append( (VectorOfVector2D)arg1, (object)arg2) -> None :"""
+
+    def extend(self, *args, **kwargs) -> None:
+        """extend( (VectorOfVector2D)arg1, (object)arg2) -> None :"""
+
+    def __contains__(self, other) -> bool:
+        """__contains__( (VectorOfVector2D)arg1, (object)arg2) -> bool :"""
+
+    def __delitem__(self, other) -> None:
+        """__delitem__( (VectorOfVector2D)arg1, (object)arg2) -> None :"""
+
+    def __getitem__(self, index) -> object:
+        """__getitem__( (VectorOfVector2D)arg1, (object)arg2) -> object :"""
+
+    def __iter__(self) -> object:
+        """__iter__( (VectorOfVector2D)arg1) -> object :"""
+
+    def __len__(self) -> int:
+        """__len__( (VectorOfVector2D)arg1) -> int :"""
+
+    def __reduce__(self) -> Any:
+        ...
+
+    def __setitem__(self, index, object) -> None:
+        """__setitem__( (VectorOfVector2D)arg1, (object)arg2, (object)arg3) -> None :"""
+
+class VectorOfWheels:
+    __instance_size__: ClassVar[int] = ...
+
+    def __init__(self, *args, **kwargs) -> None:
+        """__init__( (object)arg1) -> None :"""
+
+    def append(self, *args, **kwargs) -> None:
+        """append( (VectorOfWheels)arg1, (object)arg2) -> None :"""
+
+    def extend(self, *args, **kwargs) -> None:
+        """extend( (VectorOfWheels)arg1, (object)arg2) -> None :"""
+
+    def __contains__(self, other) -> bool:
+        """__contains__( (VectorOfWheels)arg1, (object)arg2) -> bool :"""
+
+    def __delitem__(self, other) -> None:
+        """__delitem__( (VectorOfWheels)arg1, (object)arg2) -> None :"""
+
+    def __getitem__(self, index) -> object:
+        """__getitem__( (VectorOfWheels)arg1, (object)arg2) -> object :"""
+
+    def __iter__(self) -> object:
+        """__iter__( (VectorOfWheels)arg1) -> object :"""
+
+    def __len__(self) -> int:
+        """__len__( (VectorOfWheels)arg1) -> int :"""
+
+    def __reduce__(self) -> Any:
+        ...
+
+    def __setitem__(self, index, object) -> None:
+        """__setitem__( (VectorOfWheels)arg1, (object)arg2, (object)arg3) -> None :"""
+
+class VectorOfWheelsTelemetry:
+    __instance_size__: ClassVar[int] = ...
+
+    def __init__(self, *args, **kwargs) -> None:
+        """__init__( (object)arg1) -> None :"""
+
+    def append(self, *args, **kwargs) -> None:
+        """append( (VectorOfWheelsTelemetry)arg1, (object)arg2) -> None :"""
+
+    def extend(self, *args, **kwargs) -> None:
+        """extend( (VectorOfWheelsTelemetry)arg1, (object)arg2) -> None :"""
+
+    def __contains__(self, other) -> bool:
+        """__contains__( (VectorOfWheelsTelemetry)arg1, (object)arg2) -> bool :"""
+
+    def __delitem__(self, other) -> None:
+        """__delitem__( (VectorOfWheelsTelemetry)arg1, (object)arg2) -> None :"""
+
+    def __getitem__(self, index) -> object:
+        """__getitem__( (VectorOfWheelsTelemetry)arg1, (object)arg2) -> object :"""
+
+    def __iter__(self) -> object:
+        """__iter__( (VectorOfWheelsTelemetry)arg1) -> object :"""
+
+    def __len__(self) -> int:
+        """__len__( (VectorOfWheelsTelemetry)arg1) -> int :"""
+
+    def __reduce__(self) -> Any:
+        ...
+
+    def __setitem__(self, index, object) -> None:
+        """__setitem__( (VectorOfWheelsTelemetry)arg1, (object)arg2, (object)arg3) -> None :"""
 
 class Vehicle(Actor):
 
@@ -2489,7 +3445,7 @@ This class cannot be instantiated from Python"""
         """enable_carsim( (Vehicle)arg1 [, (str)simfile_path='']) -> None :"""
 
     def enable_chrono_physics(self, *args, **kwargs) -> None:
-        """enable_chrono_physics( (Vehicle)arg1 [, (int)max_substeps=30 [, (float)max_substep_delta_time=0.002 [, (str)vehicle_json='' [, (str)powetrain_json='' [, (str)tire_json='' [, (str)base_json_path='']]]]]]) -> None :"""
+        """enable_chrono_physics( (Vehicle)arg1 [, (int)max_substeps=30 [, (float)max_substep_delta_time=0.002 [, (str)vehicle_json='' [, (str)powertrain_json='' [, (str)tire_json='' [, (str)base_json_path='']]]]]]) -> None :"""
 
     def get_ackermann_controller_settings(self, *args, **kwargs) -> AckermannControllerSettings:
         """get_ackermann_controller_settings( (Vehicle)arg1) -> AckermannControllerSettings :"""
@@ -2518,8 +3474,8 @@ This class cannot be instantiated from Python"""
     def get_traffic_light_state(self, *args, **kwargs) -> TrafficLightState:
         """get_traffic_light_state( (Vehicle)arg1) -> TrafficLightState :"""
 
-    def get_vehicle_bone_world_transforms(self, *args, **kwargs) -> vector_of_transform:
-        """get_vehicle_bone_world_transforms( (Vehicle)arg1) -> vector_of_transform :"""
+    def get_vehicle_bone_world_transforms(self, *args, **kwargs) -> list[Any]:
+        """get_vehicle_bone_world_transforms( (Vehicle)arg1) -> list :"""
 
     def get_wheel_pitch_angle(self, *args, **kwargs) -> float:
         """get_wheel_pitch_angle( (Vehicle)arg1, (VehicleWheelLocation)wheel_location) -> float :"""
@@ -2527,14 +3483,17 @@ This class cannot be instantiated from Python"""
     def get_wheel_steer_angle(self, *args, **kwargs) -> float:
         """get_wheel_steer_angle( (Vehicle)arg1, (VehicleWheelLocation)wheel_location) -> float :"""
 
+    def get_wheel_suspension_offset(self, *args, **kwargs) -> float:
+        """get_wheel_suspension_offset( (Vehicle)arg1, (VehicleWheelLocation)wheel_location) -> float :"""
+
     def is_at_traffic_light(self, *args, **kwargs) -> bool:
         """is_at_traffic_light( (Vehicle)arg1) -> bool :"""
 
+    def is_door_open(self, *args, **kwargs) -> bool:
+        """is_door_open( (Vehicle)arg1, (VehicleDoor)door_idx) -> bool :"""
+
     def open_door(self, *args, **kwargs) -> None:
         """open_door( (Vehicle)arg1, (VehicleDoor)door_idx) -> None :"""
-
-    def restore_physx_physics(self, *args, **kwargs) -> None:
-        """restore_physx_physics( (Vehicle)arg1) -> None :"""
 
     def set_autopilot(self, *args, **kwargs) -> None:
         """set_autopilot( (Vehicle)arg1 [, (bool)enabled=True [, (int)tm_port=8000]]) -> None :"""
@@ -2542,11 +3501,17 @@ This class cannot be instantiated from Python"""
     def set_light_state(self, *args, **kwargs) -> None:
         """set_light_state( (Vehicle)arg1, (VehicleLightState)light_state) -> None :"""
 
+    def set_wheel_animation_override(self, *args, **kwargs) -> None:
+        """set_wheel_animation_override( (Vehicle)arg1, (bool)enabled) -> None :"""
+
     def set_wheel_pitch_angle(self, *args, **kwargs) -> None:
         """set_wheel_pitch_angle( (Vehicle)arg1, (VehicleWheelLocation)arg2, (float)wheel_location) -> None :"""
 
     def set_wheel_steer_direction(self, *args, **kwargs) -> None:
         """set_wheel_steer_direction( (Vehicle)arg1, (VehicleWheelLocation)arg2, (float)wheel_location) -> None :"""
+
+    def set_wheel_suspension_offset(self, *args, **kwargs) -> None:
+        """set_wheel_suspension_offset( (Vehicle)arg1, (VehicleWheelLocation)arg2, (float)wheel_location) -> None :"""
 
     def show_debug_telemetry(self, *args, **kwargs) -> None:
         """show_debug_telemetry( (Vehicle)arg1 [, (bool)enabled=True]) -> None :"""
@@ -2605,8 +3570,10 @@ class VehicleDoor:
     All: ClassVar[VehicleDoor] = ...
     FL: ClassVar[VehicleDoor] = ...
     FR: ClassVar[VehicleDoor] = ...
+    Hood: ClassVar[VehicleDoor] = ...
     RL: ClassVar[VehicleDoor] = ...
     RR: ClassVar[VehicleDoor] = ...
+    Trunk: ClassVar[VehicleDoor] = ...
     names: ClassVar[dict] = ...
     values: ClassVar[dict] = ...
 
@@ -2636,21 +3603,34 @@ class VehicleLightState:
     values: ClassVar[dict] = ...
 
 class VehiclePhysicsControl:
+    brake_effect: Incomplete
     center_of_mass: Incomplete
-    clutch_strength: Incomplete
-    damping_rate_full_throttle: Incomplete
-    damping_rate_zero_throttle_clutch_disengaged: Incomplete
-    damping_rate_zero_throttle_clutch_engaged: Incomplete
+    change_down_rpm: Incomplete
+    change_up_rpm: Incomplete
+    chassis_height: Incomplete
+    chassis_width: Incomplete
+    differential_type: Incomplete
+    downforce_coefficient: Incomplete
+    drag_area: Incomplete
     drag_coefficient: Incomplete
     final_ratio: Incomplete
-    forward_gears: Incomplete
-    gear_switch_time: Incomplete
+    forward_gear_ratios: Incomplete
+    front_rear_split: Incomplete
+    gear_change_time: Incomplete
+    idle_rpm: Incomplete
+    inertia_tensor_scale: Incomplete
     mass: Incomplete
     max_rpm: Incomplete
-    moi: Incomplete
+    max_torque: Incomplete
+    rev_down_rate: Incomplete
+    rev_up_moi: Incomplete
+    reverse_gear_ratios: Incomplete
+    sleep_slope_limit: Incomplete
+    sleep_threshold: Incomplete
     steering_curve: Incomplete
     torque_curve: Incomplete
-    use_gear_autobox: Incomplete
+    transmission_efficiency: Incomplete
+    use_automatic_gears: Incomplete
     use_sweep_wheel_collision: Incomplete
     wheels: Incomplete
 
@@ -2667,8 +3647,8 @@ class VehiclePhysicsControl:
         ...
 
 class VehicleTelemetryData:
+    __instance_size__: ClassVar[int] = ...
     brake: Incomplete
-    drag: Incomplete
     engine_rpm: Incomplete
     gear: Incomplete
     speed: Incomplete
@@ -2677,7 +3657,8 @@ class VehicleTelemetryData:
     wheels: Incomplete
 
     def __init__(self, *args, **kwargs) -> None:
-        """__init__( (object)arg1) -> None :"""
+        """__init__( (object)arg1) -> None :
+__init__( (object)arg1) -> None :"""
 
     def __eq__(self, other: object) -> bool:
         """__eq__( (VehicleTelemetryData)arg1, (VehicleTelemetryData)arg2) -> bool :"""
@@ -2697,6 +3678,17 @@ class VehicleWheelLocation:
     Front_Wheel: ClassVar[VehicleWheelLocation] = ...
     names: ClassVar[dict] = ...
     values: ClassVar[dict] = ...
+
+class Velocity(Vector3D):
+    __instance_size__: ClassVar[int] = ...
+
+    def __init__(self, *args, **kwargs) -> None:
+        """__init__( (object)arg1) -> None :
+__init__( (object)arg1 [, (float)x=0.0 [, (float)y=0.0 [, (float)z=0.0]]]) -> None :
+__init__( (object)arg1, (Vector3D)rhs) -> None :"""
+
+    def __reduce__(self) -> Any:
+        ...
 
 class Walker(Actor):
 
@@ -2774,8 +3766,9 @@ __init__( (object)arg1) -> None :"""
         ...
 
     @property
-    def bone_transforms(self) -> Any:
-        ...
+    def bone_transforms(self) -> list[Any]:
+        """None( (carla.WalkerBoneControlOut)arg1) -> list :
+None( (carla.WalkerBoneControlOut)arg1) -> list :"""
 
 class WalkerControl:
     __instance_size__: ClassVar[int] = ...
@@ -2785,7 +3778,7 @@ class WalkerControl:
 
     def __init__(self, *args, **kwargs) -> None:
         """__init__( (object)arg1) -> None :
-__init__( (object)arg1 [, (Vector3D)direction=<carla.libcarla.Vector3D object at 0x0000015F8F128660> [, (float)speed=0.0 [, (bool)jump=False]]]) -> None :"""
+__init__( (object)arg1 [, (Vector3D)direction=<carla.Vector3D object at 0x0000022E774D3920> [, (float)speed=0.0 [, (bool)jump=False]]]) -> None :"""
 
     def __eq__(self, other: object) -> bool:
         """__eq__( (WalkerControl)arg1, (WalkerControl)arg2) -> bool :"""
@@ -2811,11 +3804,23 @@ This class cannot be instantiated from Python"""
     def get_landmarks_of_type(self, *args, **kwargs) -> list[Any]:
         """get_landmarks_of_type( (Waypoint)arg1, (float)distance, (str)type [, (bool)stop_at_junction=False]) -> list :"""
 
+    def get_lane(self, *args, **kwargs) -> Lane:
+        """get_lane( (Waypoint)arg1) -> Lane :"""
+
     def get_left_lane(self, *args, **kwargs) -> Waypoint:
         """get_left_lane( (Waypoint)arg1) -> Waypoint :"""
 
+    def get_left_waypoint(self, *args, **kwargs) -> Waypoint:
+        """get_left_waypoint( (Waypoint)arg1) -> Waypoint :"""
+
     def get_right_lane(self, *args, **kwargs) -> Waypoint:
         """get_right_lane( (Waypoint)arg1) -> Waypoint :"""
+
+    def get_right_waypoint(self, *args, **kwargs) -> Waypoint:
+        """get_right_waypoint( (Waypoint)arg1) -> Waypoint :"""
+
+    def get_road(self, *args, **kwargs) -> Road:
+        """get_road( (Waypoint)arg1) -> Road :"""
 
     def next(self, *args, **kwargs) -> list[Any]:
         """next( (Waypoint)arg1, (float)distance) -> list :"""
@@ -2833,64 +3838,74 @@ This class cannot be instantiated from Python"""
         ...
 
     @property
-    def id(self) -> Any:
-        ...
+    def id(self) -> int:
+        """None( (carla.Waypoint)arg1) -> int :
+None( (carla.Waypoint)arg1) -> int :"""
 
     @property
-    def is_intersection(self) -> Any:
-        ...
+    def is_junction(self) -> bool:
+        """None( (carla.Waypoint)arg1) -> bool :
+None( (carla.Waypoint)arg1) -> bool :"""
 
     @property
-    def is_junction(self) -> Any:
-        ...
+    def is_rht(self) -> bool:
+        """None( (carla.Waypoint)arg1) -> bool :
+None( (carla.Waypoint)arg1) -> bool :"""
 
     @property
-    def is_rht(self) -> Any:
-        ...
+    def junction_id(self) -> int:
+        """None( (carla.Waypoint)arg1) -> int :
+None( (carla.Waypoint)arg1) -> int :"""
 
     @property
-    def junction_id(self) -> Any:
-        ...
+    def lane_change(self) -> LaneChange:
+        """None( (carla.Waypoint)arg1) -> carla.LaneChange :
+None( (carla.Waypoint)arg1) -> carla.LaneChange :"""
 
     @property
-    def lane_change(self) -> Any:
-        ...
+    def lane_id(self) -> int:
+        """None( (carla.Waypoint)arg1) -> int :
+None( (carla.Waypoint)arg1) -> int :"""
 
     @property
-    def lane_id(self) -> Any:
-        ...
+    def lane_type(self) -> LaneType:
+        """None( (carla.Waypoint)arg1) -> carla.LaneType :
+None( (carla.Waypoint)arg1) -> carla.LaneType :"""
 
     @property
-    def lane_type(self) -> Any:
-        ...
+    def lane_width(self) -> float:
+        """None( (carla.Waypoint)arg1) -> float :
+None( (carla.Waypoint)arg1) -> float :"""
 
     @property
-    def lane_width(self) -> Any:
-        ...
+    def left_lane_marking(self) -> object:
+        """None( (carla.Waypoint)arg1) -> object :
+None( (carla.Waypoint)arg1) -> object :"""
 
     @property
-    def left_lane_marking(self) -> Any:
-        ...
+    def right_lane_marking(self) -> object:
+        """None( (carla.Waypoint)arg1) -> object :
+None( (carla.Waypoint)arg1) -> object :"""
 
     @property
-    def right_lane_marking(self) -> Any:
-        ...
+    def road_id(self) -> int:
+        """None( (carla.Waypoint)arg1) -> int :
+None( (carla.Waypoint)arg1) -> int :"""
 
     @property
-    def road_id(self) -> Any:
-        ...
+    def s(self) -> float:
+        """None( (carla.Waypoint)arg1) -> float :
+None( (carla.Waypoint)arg1) -> float :"""
 
     @property
-    def s(self) -> Any:
-        ...
+    def section_id(self) -> int:
+        """None( (carla.Waypoint)arg1) -> int :
+None( (carla.Waypoint)arg1) -> int :"""
 
     @property
-    def section_id(self) -> Any:
-        ...
-
-    @property
-    def transform(self) -> Any:
-        ...
+    def transform(self) -> Transform:
+        """None( (carla.Waypoint)arg1) -> carla.Transform :
+None( (carla.Waypoint)arg1) -> carla.Transform :"""
 
 class WeatherParameters:
     ClearNight: ClassVar[WeatherParameters] = ...
@@ -2946,21 +3961,47 @@ __init__( (object)arg1 [, (float)cloudiness=0.0 [, (float)precipitation=0.0 [, (
         ...
 
 class WheelPhysicsControl:
-    __instance_size__: ClassVar[int] = ...
-    damping_rate: Incomplete
-    lat_stiff_max_load: Incomplete
-    lat_stiff_value: Incomplete
-    long_stiff_value: Incomplete
+    abs_enabled: Incomplete
+    affected_by_brake: Incomplete
+    affected_by_engine: Incomplete
+    affected_by_handbrake: Incomplete
+    affected_by_steering: Incomplete
+    axle_type: Incomplete
+    cornering_stiffness: Incomplete
+    external_torque_combine_method: Incomplete
+    friction_force_multiplier: Incomplete
+    lateral_slip_graph: Incomplete
+    location: Incomplete
     max_brake_torque: Incomplete
-    max_handbrake_torque: Incomplete
+    max_hand_brake_torque: Incomplete
     max_steer_angle: Incomplete
-    position: Incomplete
-    radius: Incomplete
-    tire_friction: Incomplete
+    max_wheelspin_rotation: Incomplete
+    offset: Incomplete
+    old_location: Incomplete
+    rollbar_scaling: Incomplete
+    side_slip_modifier: Incomplete
+    skid_threshold: Incomplete
+    slip_threshold: Incomplete
+    spring_preload: Incomplete
+    spring_rate: Incomplete
+    suspension_axis: Incomplete
+    suspension_damping_ratio: Incomplete
+    suspension_force_offset: Incomplete
+    suspension_max_drop: Incomplete
+    suspension_max_raise: Incomplete
+    suspension_smoothing: Incomplete
+    sweep_shape: Incomplete
+    sweep_type: Incomplete
+    traction_control_enabled: Incomplete
+    velocity: Incomplete
+    wheel_index: Incomplete
+    wheel_load_ratio: Incomplete
+    wheel_mass: Incomplete
+    wheel_radius: Incomplete
+    wheel_width: Incomplete
 
     def __init__(self, *args, **kwargs) -> None:
-        """__init__( (object)arg1) -> None :
-__init__( (object)arg1 [, (float)tire_friction=2.0 [, (float)damping_rate=0.25 [, (float)max_steer_angle=70.0 [, (float)radius=30.0 [, (float)max_brake_torque=1500.0 [, (float)max_handbrake_torque=3000.0 [, (float)lat_stiff_max_load=2.0 [, (float)lat_stiff_value=17.0 [, (float)long_stiff_value=1000.0 [, (Vector3D)position=<carla.libcarla.Vector3D object at 0x0000015F8F1286D0>]]]]]]]]]]) -> None :"""
+        """__init__( (object)arg1) -> None :"""
 
     def __eq__(self, other: object) -> bool:
         """__eq__( (WheelPhysicsControl)arg1, (WheelPhysicsControl)arg2) -> bool :"""
@@ -2973,21 +4014,13 @@ __init__( (object)arg1 [, (float)tire_friction=2.0 [, (float)damping_rate=0.25 [
 
 class WheelTelemetryData:
     __instance_size__: ClassVar[int] = ...
-    lat_force: Incomplete
     lat_slip: Incomplete
-    long_force: Incomplete
     long_slip: Incomplete
-    normalized_lat_force: Incomplete
-    normalized_long_force: Incomplete
-    normalized_tire_load: Incomplete
     omega: Incomplete
-    tire_friction: Incomplete
-    tire_load: Incomplete
-    torque: Incomplete
 
     def __init__(self, *args, **kwargs) -> None:
         """__init__( (object)arg1) -> None :
-__init__( (object)arg1 [, (float)tire_friction=0.0 [, (float)lat_slip=0.0 [, (float)long_slip=0.0 [, (float)omega=0.0 [, (float)tire_load=0.0 [, (float)normalized_tire_load=0.0 [, (float)torque=0.0 [, (float)long_force=0.0 [, (float)lat_force=0.0 [, (float)normalized_long_force=0.0 [, (float)normalized_lat_force=0.0]]]]]]]]]]]) -> None :"""
+__init__( (object)arg1 [, (float)lat_slip=0.0 [, (float)long_slip=0.0 [, (float)omega=0.0]]]) -> None :"""
 
     def __eq__(self, other: object) -> bool:
         """__eq__( (WheelTelemetryData)arg1, (WheelTelemetryData)arg2) -> bool :"""
@@ -3028,6 +4061,9 @@ This class cannot be instantiated from Python"""
     def cast_ray(self, *args, **kwargs) -> list[Any]:
         """cast_ray( (World)arg1, (Location)initial_location, (Location)final_location) -> list :"""
 
+    def clear_sky_light_map(self, *args, **kwargs) -> None:
+        """clear_sky_light_map( (World)arg1) -> None :"""
+
     def enable_environment_objects(self, *args, **kwargs) -> None:
         """enable_environment_objects( (World)arg1, (object)env_objects_ids, (bool)enable) -> None :"""
 
@@ -3044,14 +4080,17 @@ get_actors( (World)arg1, (list)actor_ids) -> ActorList :"""
     def get_blueprint_library(self, *args, **kwargs) -> BlueprintLibrary:
         """get_blueprint_library( (World)arg1) -> BlueprintLibrary :"""
 
-    def get_environment_objects(self, *args, **kwargs) -> list[Any]:
-        """get_environment_objects( (World)arg1 [, (int)object_type=carla.libcarla.CityObjectLabel.Any]) -> list :"""
+    def get_ego_spawn_points(self, *args, **kwargs) -> list[Any]:
+        """get_ego_spawn_points( (World)arg1) -> list :"""
 
-    def get_imui_sensor_gravity(self, *args, **kwargs) -> float:
-        """get_imui_sensor_gravity( (World)arg1) -> float :"""
+    def get_environment_objects(self, *args, **kwargs) -> list[Any]:
+        """get_environment_objects( (World)arg1 [, (int)object_type=carla.CityObjectLabel.Any]) -> list :"""
+
+    def get_imu_sensor_gravity(self, *args, **kwargs) -> float:
+        """get_imu_sensor_gravity( (World)arg1) -> float :"""
 
     def get_level_bbs(self, *args, **kwargs) -> list[Any]:
-        """get_level_bbs( (World)arg1 [, (int)bb_type=carla.libcarla.CityObjectLabel.Any]) -> list :"""
+        """get_level_bbs( (World)arg1 [, (int)bb_type=carla.CityObjectLabel.Any]) -> list :"""
 
     def get_lightmanager(self, *args, **kwargs) -> LightManager:
         """get_lightmanager( (World)arg1) -> LightManager :"""
@@ -3061,6 +4100,9 @@ get_actors( (World)arg1, (list)actor_ids) -> ActorList :"""
 
     def get_names_of_all_objects(self, *args, **kwargs) -> list[Any]:
         """get_names_of_all_objects( (World)arg1) -> list :"""
+
+    def get_publish_tf(self, *args, **kwargs) -> bool:
+        """get_publish_tf( (World)arg1) -> bool :"""
 
     def get_random_location_from_navigation(self, *args, **kwargs) -> object:
         """get_random_location_from_navigation( (World)arg1) -> object :"""
@@ -3098,6 +4140,12 @@ get_actors( (World)arg1, (list)actor_ids) -> ActorList :"""
     def ground_projection(self, *args, **kwargs) -> object:
         """ground_projection( (World)arg1, (Location)location [, (float)search_distance=10000.0]) -> object :"""
 
+    def has_sky_light_map(self, *args, **kwargs) -> bool:
+        """has_sky_light_map( (World)arg1) -> bool :"""
+
+    def is_weather_enabled(self, *args, **kwargs) -> bool:
+        """is_weather_enabled( (World)arg1) -> bool :"""
+
     def load_map_layer(self, *args, **kwargs) -> None:
         """load_map_layer( (World)arg1, (MapLayer)map_layers) -> None :"""
 
@@ -3113,11 +4161,8 @@ get_actors( (World)arg1, (list)actor_ids) -> ActorList :"""
     def reset_all_traffic_lights(self, *args, **kwargs) -> None:
         """reset_all_traffic_lights( (World)arg1) -> None :"""
 
-    def set_annotations_traverse_translucency(self, *args, **kwargs) -> None:
-        """set_annotations_traverse_translucency( (World)arg1, (bool)enable) -> None :"""
-
-    def set_imui_sensor_gravity(self, *args, **kwargs) -> None:
-        """set_imui_sensor_gravity( (World)arg1, (float)NewIMUISensorGravity) -> None :"""
+    def set_imu_sensor_gravity(self, *args, **kwargs) -> None:
+        """set_imu_sensor_gravity( (World)arg1, (float)gravity) -> None :"""
 
     def set_pedestrians_cross_factor(self, *args, **kwargs) -> None:
         """set_pedestrians_cross_factor( (World)arg1, (float)percentage) -> None :"""
@@ -3125,17 +4170,27 @@ get_actors( (World)arg1, (list)actor_ids) -> ActorList :"""
     def set_pedestrians_seed(self, *args, **kwargs) -> None:
         """set_pedestrians_seed( (World)arg1, (int)seed) -> None :"""
 
+    def set_publish_tf(self, *args, **kwargs) -> None:
+        """set_publish_tf( (World)arg1, (bool)publish_tf) -> None :"""
+
+    def set_sky_light_map(self, *args, **kwargs) -> None:
+        """set_sky_light_map( (World)arg1, (int)width, (int)height, (object)pixels [, (float)intensity=1.0 [, (GBufferTextureID)face_size=512]]) -> None :
+set_sky_light_map( (World)arg1, (TextureFloatColor)panorama [, (float)intensity=1.0 [, (GBufferTextureID)face_size=512]]) -> None :"""
+
     def set_weather(self, *args, **kwargs) -> None:
         """set_weather( (World)arg1, (WeatherParameters)arg2) -> None :"""
 
     def spawn_actor(self, *args, **kwargs) -> Actor:
-        """spawn_actor( (World)arg1, (ActorBlueprint)blueprint, (Transform)transform [, (Actor)attach_to=None [, (AttachmentType)attachment_type=carla.libcarla.AttachmentType.Rigid [, (str)bone='']]]) -> Actor :"""
+        """spawn_actor( (World)arg1, (ActorBlueprint)blueprint, (Transform)transform [, (Actor)attach_to=None [, (AttachmentType)attachment_type=carla.AttachmentType.Rigid]]) -> Actor :"""
+
+    def spawn_custom_mesh(self, *args, **kwargs) -> None:
+        """spawn_custom_mesh( (World)arg1, (object)vertices, (object)triangles [, (str)material='grass']) -> None :"""
 
     def tick(self, *args, **kwargs) -> int:
         """tick( (World)arg1 [, (float)seconds=0.0]) -> int :"""
 
     def try_spawn_actor(self, *args, **kwargs) -> Actor:
-        """try_spawn_actor( (World)arg1, (ActorBlueprint)blueprint, (Transform)transform [, (Actor)attach_to=None [, (AttachmentType)attachment_type=carla.libcarla.AttachmentType.Rigid [, (str)bone='']]]) -> Actor :"""
+        """try_spawn_actor( (World)arg1, (ActorBlueprint)blueprint, (Transform)transform [, (Actor)attach_to=None [, (AttachmentType)attachment_type=carla.AttachmentType.Rigid]]) -> Actor :"""
 
     def unload_map_layer(self, *args, **kwargs) -> None:
         """unload_map_layer( (World)arg1, (MapLayer)map_layers) -> None :"""
@@ -3148,15 +4203,19 @@ get_actors( (World)arg1, (list)actor_ids) -> ActorList :"""
 
     @property
     def debug(self) -> Any:
-        ...
+        """None( (carla.World)arg1) -> object :
+None( (carla.World)arg1) -> carla.DebugHelper :"""
 
     @property
-    def id(self) -> Any:
-        ...
+    def id(self) -> int:
+        """None( (carla.World)arg1) -> int :
+None( (carla.World)arg1) -> int :"""
 
 class WorldSettings:
     __instance_size__: ClassVar[int] = ...
     actor_active_distance: Incomplete
+    adjust_signs_height_to_ground: Incomplete
+    deterministic_collisions: Incomplete
     deterministic_ragdolls: Incomplete
     fixed_delta_seconds: Incomplete
     max_culling_distance: Incomplete
@@ -3170,7 +4229,7 @@ class WorldSettings:
 
     def __init__(self, *args, **kwargs) -> None:
         """__init__( (object)arg1) -> None :
-__init__( (object)arg1 [, (bool)synchronous_mode=False [, (bool)no_rendering_mode=False [, (float)fixed_delta_seconds=0.0 [, (bool)substepping=True [, (float)max_substep_delta_time=0.01 [, (GBufferTextureID)max_substeps=10 [, (float)max_culling_distance=0.0 [, (bool)deterministic_ragdolls=False [, (float)tile_stream_distance=3000.0 [, (float)actor_active_distance=2000.0 [, (bool)spectator_as_ego=True]]]]]]]]]]]) -> None :"""
+__init__( (object)arg1 [, (bool)synchronous_mode=False [, (bool)no_rendering_mode=False [, (float)fixed_delta_seconds=0.0 [, (bool)substepping=True [, (float)max_substep_delta_time=0.01 [, (GBufferTextureID)max_substeps=10 [, (float)max_culling_distance=0.0 [, (bool)deterministic_ragdolls=False [, (float)tile_stream_distance=3000.0 [, (float)actor_active_distance=2000.0 [, (bool)spectator_as_ego=True [, (bool)adjust_signs_height_to_ground=False [, (bool)deterministic_collisions=False]]]]]]]]]]]]]) -> None :"""
 
     def __eq__(self, other: object) -> bool:
         """__eq__( (WorldSettings)arg1, (WorldSettings)arg2) -> bool :"""
@@ -3197,7 +4256,7 @@ This class cannot be instantiated from Python"""
         """__eq__( (WorldSnapshot)arg1, (WorldSnapshot)arg2) -> bool :"""
 
     def __iter__(self) -> object:
-        """__iter__( (object)arg1) -> object :"""
+        """__iter__( (WorldSnapshot)arg1) -> object :"""
 
     def __len__(self) -> int:
         """__len__( (WorldSnapshot)arg1) -> int :"""
@@ -3209,327 +4268,36 @@ This class cannot be instantiated from Python"""
         ...
 
     @property
-    def delta_seconds(self) -> Any:
-        ...
+    def delta_seconds(self) -> float:
+        """None( (carla.WorldSnapshot)arg1) -> float :
+None( (carla.WorldSnapshot)arg1) -> float :"""
 
     @property
-    def elapsed_seconds(self) -> Any:
-        ...
+    def elapsed_seconds(self) -> float:
+        """None( (carla.WorldSnapshot)arg1) -> float :
+None( (carla.WorldSnapshot)arg1) -> float :"""
 
     @property
-    def frame(self) -> Any:
-        ...
+    def frame(self) -> int:
+        """None( (carla.WorldSnapshot)arg1) -> int :
+None( (carla.WorldSnapshot)arg1) -> int :"""
 
     @property
-    def frame_count(self) -> Any:
-        ...
+    def frame_count(self) -> int:
+        """None( (carla.WorldSnapshot)arg1) -> int :
+None( (carla.WorldSnapshot)arg1) -> int :"""
 
     @property
-    def id(self) -> Any:
-        ...
+    def id(self) -> int:
+        """None( (carla.WorldSnapshot)arg1) -> int :
+None( (carla.WorldSnapshot)arg1) -> int :"""
 
     @property
-    def platform_timestamp(self) -> Any:
-        ...
+    def platform_timestamp(self) -> float:
+        """None( (carla.WorldSnapshot)arg1) -> float :
+None( (carla.WorldSnapshot)arg1) -> float :"""
 
     @property
     def timestamp(self) -> Any:
-        ...
-
-class bone_transform:
-    __instance_size__: ClassVar[int] = ...
-    name: Incomplete
-    transform: Incomplete
-
-    def __init__(self, *args, **kwargs) -> None:
-        """__init__( (object)arg1) -> None :
-__init__( (object)arg1) -> None :"""
-
-    def __reduce__(self) -> Any:
-        ...
-
-class bone_transform_out:
-    __instance_size__: ClassVar[int] = ...
-    component: Incomplete
-    name: Incomplete
-    relative: Incomplete
-    world: Incomplete
-
-    def __init__(self, *args, **kwargs) -> None:
-        """__init__( (object)arg1) -> None :
-__init__( (object)arg1) -> None :"""
-
-    def __eq__(self, other: object) -> bool:
-        """__eq__( (bone_transform_out)arg1, (bone_transform_out)arg2) -> bool :"""
-
-    def __ne__(self, other: object) -> bool:
-        """__ne__( (bone_transform_out)arg1, (bone_transform_out)arg2) -> bool :"""
-
-    def __reduce__(self) -> Any:
-        ...
-
-class vector_of_bones:
-    __instance_size__: ClassVar[int] = ...
-
-    def __init__(self, *args, **kwargs) -> None:
-        """__init__( (object)arg1) -> None :
-__init__( (object)arg1) -> None :"""
-
-    def append(self, *args, **kwargs) -> None:
-        """append( (vector_of_bones)arg1, (object)arg2) -> None :"""
-
-    def extend(self, *args, **kwargs) -> None:
-        """extend( (vector_of_bones)arg1, (object)arg2) -> None :"""
-
-    def __contains__(self, other) -> bool:
-        """__contains__( (vector_of_bones)arg1, (object)arg2) -> bool :"""
-
-    def __delitem__(self, other) -> None:
-        """__delitem__( (vector_of_bones)arg1, (object)arg2) -> None :"""
-
-    def __getitem__(self, index) -> object:
-        """__getitem__( (object)arg1, (object)arg2) -> object :"""
-
-    def __iter__(self) -> object:
-        """__iter__( (object)arg1) -> object :"""
-
-    def __len__(self) -> int:
-        """__len__( (vector_of_bones)arg1) -> int :"""
-
-    def __reduce__(self) -> Any:
-        ...
-
-    def __setitem__(self, index, object) -> None:
-        """__setitem__( (vector_of_bones)arg1, (object)arg2, (object)arg3) -> None :"""
-
-class vector_of_bones_out:
-    __instance_size__: ClassVar[int] = ...
-
-    def __init__(self, *args, **kwargs) -> None:
-        """__init__( (object)arg1) -> None :
-__init__( (object)arg1) -> None :"""
-
-    def append(self, *args, **kwargs) -> None:
-        """append( (vector_of_bones_out)arg1, (object)arg2) -> None :"""
-
-    def extend(self, *args, **kwargs) -> None:
-        """extend( (vector_of_bones_out)arg1, (object)arg2) -> None :"""
-
-    def __contains__(self, other) -> bool:
-        """__contains__( (vector_of_bones_out)arg1, (object)arg2) -> bool :"""
-
-    def __delitem__(self, other) -> None:
-        """__delitem__( (vector_of_bones_out)arg1, (object)arg2) -> None :"""
-
-    def __getitem__(self, index) -> object:
-        """__getitem__( (object)arg1, (object)arg2) -> object :"""
-
-    def __iter__(self) -> object:
-        """__iter__( (object)arg1) -> object :"""
-
-    def __len__(self) -> int:
-        """__len__( (vector_of_bones_out)arg1) -> int :"""
-
-    def __reduce__(self) -> Any:
-        ...
-
-    def __setitem__(self, index, object) -> None:
-        """__setitem__( (vector_of_bones_out)arg1, (object)arg2, (object)arg3) -> None :"""
-
-class vector_of_gears:
-    __instance_size__: ClassVar[int] = ...
-
-    def __init__(self, *args, **kwargs) -> None:
-        """__init__( (object)arg1) -> None :"""
-
-    def append(self, *args, **kwargs) -> None:
-        """append( (vector_of_gears)arg1, (object)arg2) -> None :"""
-
-    def extend(self, *args, **kwargs) -> None:
-        """extend( (vector_of_gears)arg1, (object)arg2) -> None :"""
-
-    def __contains__(self, other) -> bool:
-        """__contains__( (vector_of_gears)arg1, (object)arg2) -> bool :"""
-
-    def __delitem__(self, other) -> None:
-        """__delitem__( (vector_of_gears)arg1, (object)arg2) -> None :"""
-
-    def __getitem__(self, index) -> object:
-        """__getitem__( (object)arg1, (object)arg2) -> object :"""
-
-    def __iter__(self) -> object:
-        """__iter__( (object)arg1) -> object :"""
-
-    def __len__(self) -> int:
-        """__len__( (vector_of_gears)arg1) -> int :"""
-
-    def __reduce__(self) -> Any:
-        ...
-
-    def __setitem__(self, index, object) -> None:
-        """__setitem__( (vector_of_gears)arg1, (object)arg2, (object)arg3) -> None :"""
-
-class vector_of_ints:
-    __instance_size__: ClassVar[int] = ...
-
-    def __init__(self, *args, **kwargs) -> None:
-        """__init__( (object)arg1) -> None :"""
-
-    def append(self, *args, **kwargs) -> None:
-        """append( (vector_of_ints)arg1, (object)arg2) -> None :"""
-
-    def extend(self, *args, **kwargs) -> None:
-        """extend( (vector_of_ints)arg1, (object)arg2) -> None :"""
-
-    def __contains__(self, other) -> bool:
-        """__contains__( (vector_of_ints)arg1, (object)arg2) -> bool :"""
-
-    def __delitem__(self, other) -> None:
-        """__delitem__( (vector_of_ints)arg1, (object)arg2) -> None :"""
-
-    def __getitem__(self, index) -> object:
-        """__getitem__( (object)arg1, (object)arg2) -> object :"""
-
-    def __iter__(self) -> object:
-        """__iter__( (object)arg1) -> object :"""
-
-    def __len__(self) -> int:
-        """__len__( (vector_of_ints)arg1) -> int :"""
-
-    def __reduce__(self) -> Any:
-        ...
-
-    def __setitem__(self, index, object) -> None:
-        """__setitem__( (vector_of_ints)arg1, (object)arg2, (object)arg3) -> None :"""
-
-class vector_of_transform:
-    __instance_size__: ClassVar[int] = ...
-
-    def __init__(self, *args, **kwargs) -> None:
-        """__init__( (object)arg1) -> None :"""
-
-    def append(self, *args, **kwargs) -> None:
-        """append( (vector_of_transform)arg1, (object)arg2) -> None :"""
-
-    def extend(self, *args, **kwargs) -> None:
-        """extend( (vector_of_transform)arg1, (object)arg2) -> None :"""
-
-    def __contains__(self, other) -> bool:
-        """__contains__( (vector_of_transform)arg1, (object)arg2) -> bool :"""
-
-    def __delitem__(self, other) -> None:
-        """__delitem__( (vector_of_transform)arg1, (object)arg2) -> None :"""
-
-    def __getitem__(self, index) -> object:
-        """__getitem__( (object)arg1, (object)arg2) -> object :"""
-
-    def __iter__(self) -> object:
-        """__iter__( (object)arg1) -> object :"""
-
-    def __len__(self) -> int:
-        """__len__( (vector_of_transform)arg1) -> int :"""
-
-    def __reduce__(self) -> Any:
-        ...
-
-    def __setitem__(self, index, object) -> None:
-        """__setitem__( (vector_of_transform)arg1, (object)arg2, (object)arg3) -> None :"""
-
-class vector_of_vector2D:
-    __instance_size__: ClassVar[int] = ...
-
-    def __init__(self, *args, **kwargs) -> None:
-        """__init__( (object)arg1) -> None :"""
-
-    def append(self, *args, **kwargs) -> None:
-        """append( (vector_of_vector2D)arg1, (object)arg2) -> None :"""
-
-    def extend(self, *args, **kwargs) -> None:
-        """extend( (vector_of_vector2D)arg1, (object)arg2) -> None :"""
-
-    def __contains__(self, other) -> bool:
-        """__contains__( (vector_of_vector2D)arg1, (object)arg2) -> bool :"""
-
-    def __delitem__(self, other) -> None:
-        """__delitem__( (vector_of_vector2D)arg1, (object)arg2) -> None :"""
-
-    def __getitem__(self, index) -> object:
-        """__getitem__( (object)arg1, (object)arg2) -> object :"""
-
-    def __iter__(self) -> object:
-        """__iter__( (object)arg1) -> object :"""
-
-    def __len__(self) -> int:
-        """__len__( (vector_of_vector2D)arg1) -> int :"""
-
-    def __reduce__(self) -> Any:
-        ...
-
-    def __setitem__(self, index, object) -> None:
-        """__setitem__( (vector_of_vector2D)arg1, (object)arg2, (object)arg3) -> None :"""
-
-class vector_of_wheels:
-    __instance_size__: ClassVar[int] = ...
-
-    def __init__(self, *args, **kwargs) -> None:
-        """__init__( (object)arg1) -> None :"""
-
-    def append(self, *args, **kwargs) -> None:
-        """append( (vector_of_wheels)arg1, (object)arg2) -> None :"""
-
-    def extend(self, *args, **kwargs) -> None:
-        """extend( (vector_of_wheels)arg1, (object)arg2) -> None :"""
-
-    def __contains__(self, other) -> bool:
-        """__contains__( (vector_of_wheels)arg1, (object)arg2) -> bool :"""
-
-    def __delitem__(self, other) -> None:
-        """__delitem__( (vector_of_wheels)arg1, (object)arg2) -> None :"""
-
-    def __getitem__(self, index) -> object:
-        """__getitem__( (object)arg1, (object)arg2) -> object :"""
-
-    def __iter__(self) -> object:
-        """__iter__( (object)arg1) -> object :"""
-
-    def __len__(self) -> int:
-        """__len__( (vector_of_wheels)arg1) -> int :"""
-
-    def __reduce__(self) -> Any:
-        ...
-
-    def __setitem__(self, index, object) -> None:
-        """__setitem__( (vector_of_wheels)arg1, (object)arg2, (object)arg3) -> None :"""
-
-class vector_of_wheels_telemetry:
-    __instance_size__: ClassVar[int] = ...
-
-    def __init__(self, *args, **kwargs) -> None:
-        """__init__( (object)arg1) -> None :"""
-
-    def append(self, *args, **kwargs) -> None:
-        """append( (vector_of_wheels_telemetry)arg1, (object)arg2) -> None :"""
-
-    def extend(self, *args, **kwargs) -> None:
-        """extend( (vector_of_wheels_telemetry)arg1, (object)arg2) -> None :"""
-
-    def __contains__(self, other) -> bool:
-        """__contains__( (vector_of_wheels_telemetry)arg1, (object)arg2) -> bool :"""
-
-    def __delitem__(self, other) -> None:
-        """__delitem__( (vector_of_wheels_telemetry)arg1, (object)arg2) -> None :"""
-
-    def __getitem__(self, index) -> object:
-        """__getitem__( (object)arg1, (object)arg2) -> object :"""
-
-    def __iter__(self) -> object:
-        """__iter__( (object)arg1) -> object :"""
-
-    def __len__(self) -> int:
-        """__len__( (vector_of_wheels_telemetry)arg1) -> int :"""
-
-    def __reduce__(self) -> Any:
-        ...
-
-    def __setitem__(self, index, object) -> None:
-        """__setitem__( (vector_of_wheels_telemetry)arg1, (object)arg2, (object)arg3) -> None :"""
+        """None( (carla.WorldSnapshot)arg1) -> object :
+None( (carla.WorldSnapshot)arg1) -> carla.Timestamp :"""

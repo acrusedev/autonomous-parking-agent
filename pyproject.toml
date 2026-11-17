@@ -6,9 +6,9 @@ readme = "README.md"
 authors = [
     { name = "acrusedev", email = "nominos09@gmail.com" }
 ]
-requires-python = ">=3.10,<3.11"
+requires-python = ">=3.15,<3.16"
 dependencies = [
-    "carla==0.9.16",
+    "carla==1.0",
     "gymnasium>=1.4.0",
 ]
 
@@ -19,3 +19,9 @@ parking-scene = "autonomous_parking_agent.parking_scene:main"
 [build-system]
 requires = ["uv_build>=0.13.7,<0.14.0"]
 build-backend = "uv_build"
+
+# CARLA 1.0 is not on PyPI; use the wheel shipped with the Windows package.
+# Place/refresh: wheels/carla-1.0-cp315-cp315-win_amd64.whl
+# (from <CARLA_1.0>/PythonAPI/carla/dist/). The wheels/ directory is gitignored.
+[tool.uv.sources]
+carla = { path = "wheels/carla-1.0-cp315-cp315-win_amd64.whl" }
