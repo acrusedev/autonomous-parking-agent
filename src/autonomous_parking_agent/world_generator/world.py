@@ -2,7 +2,6 @@ import carla
 from carla import Client
 from .map import Map
 
-
 class World:
     """
     Wrapper around CARLA's World object that prepares
@@ -18,6 +17,12 @@ class World:
         """
         Loads CARLA's world
         """
+        client_version = self.__client.get_client_version()
+        server_version = self.__client.get_server_version()
+        if client_version != server_version:
+            raise RuntimeError(
+                f"CARLA client {client_version} does not match server {server_version}"
+            )
         self.__world = self.__client.load_world(
             self.__map.map_name,
             True,
@@ -35,7 +40,7 @@ class World:
 
         if init:
             # Set synchronous mode
-            settings.synchronous_mode = True
+            settings.synchronous_mode = False
 
             # World ticks every 0.05s
             settings.fixed_delta_seconds = 0.05
@@ -52,7 +57,6 @@ class World:
         """
         Return World object as carla.World
         """
-        self.__apply_settings()
         return self.__world
 
     def tick(self) -> int:
