@@ -1,9 +1,16 @@
+import argparse
+
 import carla
 
+from autonomous_parking_agent.parking_sensors import ParkingSensors
 from autonomous_parking_agent.world_generator import World, Generator
 
 
 def main() -> None:
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--debug-rays", action="store_true", help="Draw the parking sensor rays")
+    args = parser.parse_args()
+
     # Setup
     client = carla.Client()
     # timeout after generating the world takes more that 2mins.
@@ -17,8 +24,12 @@ def main() -> None:
             generator = Generator(carla_world, seed=42)
             try:
                 generator.generate_scenario(ego)
+                sensors = ParkingSensors(ego)
+                world.enable_synchronous_mode()
                 while True:
                     world.tick()
+                    world.tick()
+                    sensors.read(carla_world.get_snapshot(), draw_debug=args.debug_rays)
             finally:
                 generator.close()
         finally:

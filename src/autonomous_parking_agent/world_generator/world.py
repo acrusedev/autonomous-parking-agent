@@ -32,14 +32,13 @@ class World:
     def __apply_settings(self, init=True):
         """Apply or restore CARLA world timing settings.
 
-        When ``init`` is True, enable synchronous mode with a fixed 0.05 s
-        world step and physics substeps. When False, disable synchronous mode
-        so later scripts are not left waiting on ``world.tick()``.
+        Prepare a fixed 0.05 s world step and physics substeps for the scene.
+        Scene generation runs asynchronously before the caller takes over ticking.
         """
         settings = self.__world.get_settings()
 
         if init:
-            # Set synchronous mode
+            # Keep the world advancing while spawning and placing the scene.
             settings.synchronous_mode = False
 
             # World ticks every 0.05s
@@ -61,6 +60,11 @@ class World:
 
     def tick(self) -> int:
         return self.__world.tick()
+
+    def enable_synchronous_mode(self) -> None:
+        settings = self.__world.get_settings()
+        settings.synchronous_mode = True
+        self.__world.apply_settings(settings)
 
     def close(self):
         self.__apply_settings(init=False)
