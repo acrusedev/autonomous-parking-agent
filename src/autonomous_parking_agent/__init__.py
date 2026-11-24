@@ -1,7 +1,9 @@
 import argparse
+from contextlib import closing
 
 import carla
 
+from autonomous_parking_agent.lidar import EgoLidar
 from autonomous_parking_agent.parking_sensors import ParkingSensors
 from autonomous_parking_agent.world_generator import World, Generator
 
@@ -9,6 +11,7 @@ from autonomous_parking_agent.world_generator import World, Generator
 def main() -> None:
     parser = argparse.ArgumentParser()
     parser.add_argument("--debug-rays", action="store_true", help="Draw the parking sensor rays")
+    parser.add_argument("--debug-lidar", action="store_true", help="Print LiDAR frame diagnostics")
     args = parser.parse_args()
 
     # Setup
@@ -26,10 +29,24 @@ def main() -> None:
                 generator.generate_scenario(ego)
                 sensors = ParkingSensors(ego)
                 world.enable_synchronous_mode()
-                while True:
-                    world.tick()
-                    world.tick()
-                    sensors.read(carla_world.get_snapshot(), draw_debug=args.debug_rays)
+                with closing(EgoLidar(ego)) as lidar:
+                    while True:
+                        world.tick()
+                        frame = world.tick()
+                        scan = lidar.read(frame)
+                        snapshot = carla_world.get_snapshot()
+                        if snapshot.frame != frame:
+                            raise RuntimeError(
+                                f"CARLA advanced to frame {snapshot.frame} while reading frame {frame}"
+                            )
+                        sensors.read(snapshot, draw_debug=args.debug_rays)
+                        if args.debug_lidar:
+                            print(
+                                f"world={snapshot.frame} lidar={scan.frame} "
+                                f"time={snapshot.timestamp.elapsed_seconds:.3f}s "
+                                f"lidar_time={scan.timestamp:.3f}s points={len(scan)}",
+                                flush=True,
+                            )
             finally:
                 generator.close()
         finally:
