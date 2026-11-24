@@ -16,15 +16,17 @@ class EgoLidar:
             raise ValueError("LiDAR requires a synchronous world with a positive fixed step")
 
         blueprint = world.get_blueprint_library().find("sensor.lidar.ray_cast")
+        channels = 32
+        samples_per_rotation = 720  # 0.5 degrees per horizontal step per channel
         attributes = {
             "horizontal_fov": "360",
             "rotation_frequency": str(1 / step),
             "sensor_tick": "0",
-            "channels": "16",
+            "channels": str(channels),
             "range": "20",
-            "points_per_second": "57600",
-            "upper_fov": "0",
-            "lower_fov": "-30",
+            "points_per_second": str(round(channels * samples_per_rotation / step)),
+            "upper_fov": "10",
+            "lower_fov": "-55",
             "dropoff_general_rate": "0",
             "dropoff_zero_intensity": "0",
         }
@@ -34,18 +36,18 @@ class EgoLidar:
         roof_z = max(
             corner.z for corner in ego.bounding_box.get_world_vertices(carla.Transform())
         )
-        mount = carla.Transform(carla.Location(z=roof_z + 0.1))
-        actor = world.spawn_actor(
+        mount = carla.Transform(carla.Location(z=roof_z + 0.2))
+        self._lidar = world.spawn_actor(
             blueprint, mount, attach_to=ego, attachment_type=carla.AttachmentType.Rigid
         )
-        if not isinstance(actor, carla.Sensor):
-            actor.destroy()
+        if not isinstance(self._lidar, carla.Sensor):
+            self._lidar.destroy()
             raise TypeError("LiDAR blueprint did not spawn a sensor")
 
-        self._sensor = actor
+        self._sensor = self._lidar
         self._scans: Queue[carla.LidarMeasurement] = Queue()
         try:
-            actor.listen(self._scans.put)
+            self._lidar.listen(self._scans.put)
         except BaseException:
             self.close()
             raise
@@ -69,3 +71,7 @@ class EgoLidar:
                 self._sensor.stop()
             finally:
                 self._sensor.destroy()
+
+    @property
+    def as_lidar(self):
+        return self._lidar
