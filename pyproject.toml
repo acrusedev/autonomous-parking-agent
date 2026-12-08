@@ -33,3 +33,11 @@ build-backend = "uv_build"
 # (from <CARLA_1.0>/PythonAPI/carla/dist/). The wheels/ directory is gitignored.
 [tool.uv.sources]
 carla = { path = "wheels/carla-1.0-cp315-cp315-win_amd64.whl" }
+torch = [
+    { index = "pytorch-cu132", marker = "sys_platform == 'win32'" },
+]
+
+[[tool.uv.index]]
+name = "pytorch-cu132"
+url = "https://download.pytorch.org/whl/cu132"
+explicit = true

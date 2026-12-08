@@ -240,6 +240,7 @@ class ParkingEnv(gym.Env[dict[str, FloatArray], FloatArray]):
         port: int = 2000,
         timeout_seconds: float = 120.0,
         config: ParkingEnvConfig | None = None,
+        no_rendering_mode: bool = False,
     ) -> None:
         super().__init__()
         self.config = config or ParkingEnvConfig()
@@ -309,10 +310,14 @@ class ParkingEnv(gym.Env[dict[str, FloatArray], FloatArray]):
         self._previous_potential = 0.0
         self._adapter = DirectionAdapter()
 
+        self._no_rendering_mode = no_rendering_mode
         client = carla.Client(host, port)
         client.set_timeout(timeout_seconds)
         try:
-            self._world_owner = World(client)
+            self._world_owner = World(
+                client,
+                no_rendering_mode=no_rendering_mode,
+            )
         except UnicodeDecodeError as error:
             raise RuntimeError(
                 f"Invalid CARLA response from {host}:{port}; restart the "
@@ -477,12 +482,13 @@ class ParkingEnv(gym.Env[dict[str, FloatArray], FloatArray]):
         return observation, reward, terminated, truncated, info
 
     @property
-    def runtime_info(self) -> dict[str, str]:
+    def runtime_info(self) -> dict[str, Any]:
         """Return reproducibility metadata without exposing scene ground truth."""
         return {
             "carla_client_version": self._client_version,
             "carla_server_version": self._server_version,
             "map": self._world.get_map().name,
+            "no_rendering_mode": self._no_rendering_mode,
         }
 
     def close(self) -> None:

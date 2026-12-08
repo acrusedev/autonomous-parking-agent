@@ -7,7 +7,7 @@ import gymnasium as gym
 import numpy as np
 from stable_baselines3.common.callbacks import CallbackList
 
-from autonomous_parking_agent.train import _build_callbacks
+from autonomous_parking_agent.train import _build_callbacks, _build_parser
 from autonomous_parking_agent.training import build_sac
 from test_models import observation_space
 
@@ -39,6 +39,13 @@ class _NumericParkingEnv(gym.Env):
 
 
 class TrainingTests(unittest.TestCase):
+    def test_training_cli_disables_rendering_by_default(self) -> None:
+        parser = _build_parser()
+
+        self.assertFalse(parser.parse_args([]).render)
+        self.assertTrue(parser.parse_args(["--render"]).render)
+        self.assertFalse(parser.parse_args(["--no-render"]).render)
+
     def test_training_callbacks_use_supported_container(self) -> None:
         callbacks = _build_callbacks(
             run_directory=Path("runs/test"),

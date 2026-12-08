@@ -2,13 +2,21 @@ import carla
 from carla import Client
 from .map import Map
 
+
 class World:
     """
     Wrapper around CARLA's World object that prepares
     the world for simulation purposes
     """
-    def __init__(self, client: Client) -> None:
+
+    def __init__(
+        self,
+        client: Client,
+        *,
+        no_rendering_mode: bool = False,
+    ) -> None:
         self.__client = client
+        self.__no_rendering_mode = no_rendering_mode
         self.__map = Map()
         self.load_world()
         self.__original_settings = self.__world.get_settings()
@@ -27,7 +35,7 @@ class World:
         self.__world = self.__client.load_world(
             self.__map.map_name,
             True,
-            self.__map.LAYERS_TO_BE_INCLUDED_IN_GENERATION_PROCESS
+            self.__map.LAYERS_TO_BE_INCLUDED_IN_GENERATION_PROCESS,
         )
 
     def __apply_settings(self):
@@ -39,6 +47,7 @@ class World:
         settings = self.__world.get_settings()
         # Keep the world advancing while spawning and placing the scene.
         settings.synchronous_mode = False
+        settings.no_rendering_mode = self.__no_rendering_mode
         # World ticks every 0.05s.
         settings.fixed_delta_seconds = 0.05
         settings.max_substep_delta_time = 0.01
@@ -58,6 +67,7 @@ class World:
     def enable_synchronous_mode(self) -> None:
         settings = self.__world.get_settings()
         settings.synchronous_mode = True
+        settings.no_rendering_mode = self.__no_rendering_mode
         self.__world.apply_settings(settings)
 
     def close(self):

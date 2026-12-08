@@ -22,6 +22,12 @@ def main() -> None:
     parser.add_argument("--episodes", type=int, default=20)
     parser.add_argument("--seed-start", type=int, default=1_000_000)
     parser.add_argument("--device", default="auto")
+    parser.add_argument(
+        "--render",
+        action=argparse.BooleanOptionalAction,
+        default=True,
+        help="Enable CARLA viewport rendering during evaluation (use --no-render for faster headless runs)",
+    )
     parser.add_argument("--follow", action="store_true")
     parser.add_argument("--lidar-preview", action="store_true")
     parser.add_argument("--output", type=Path)
@@ -36,7 +42,11 @@ def main() -> None:
     env: ParkingEnv | None = None
     records: list[dict[str, Any]] = []
     try:
-        env = ParkingEnv(host=args.host, port=args.port)
+        env = ParkingEnv(
+            host=args.host,
+            port=args.port,
+            no_rendering_mode=not args.render,
+        )
         model = SAC.load(args.model, env=env, device=args.device)
         for episode in range(args.episodes):
             requested_seed = args.seed_start + episode

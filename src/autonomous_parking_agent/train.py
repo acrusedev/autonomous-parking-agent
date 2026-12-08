@@ -18,7 +18,7 @@ from autonomous_parking_agent.training import (
 )
 
 
-def main() -> None:
+def _build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--host", default="127.0.0.1")
     parser.add_argument("--port", type=int, default=2000)
@@ -26,6 +26,12 @@ def main() -> None:
     parser.add_argument("--timesteps", type=int, default=100_000)
     parser.add_argument("--run-root", type=Path, default=Path("runs"))
     parser.add_argument("--device", default="auto")
+    parser.add_argument(
+        "--render",
+        action=argparse.BooleanOptionalAction,
+        default=False,
+        help="Enable CARLA viewport rendering during training (disabled by default for faster ticks and lower VRAM)",
+    )
     parser.add_argument("--buffer-size", type=int, default=50_000)
     parser.add_argument("--learning-starts", type=int, default=5_000)
     parser.add_argument("--batch-size", type=int, default=128)
@@ -40,6 +46,11 @@ def main() -> None:
         type=Path,
         help="Optional .pkl replay buffer used together with --resume",
     )
+    return parser
+
+
+def main() -> None:
+    parser = _build_parser()
     args = parser.parse_args()
     _validate_arguments(parser, args)
 
@@ -54,6 +65,7 @@ def main() -> None:
             host=args.host,
             port=args.port,
             config=config,
+            no_rendering_mode=not args.render,
         )
         write_run_metadata(
             run_directory / "run.json",
