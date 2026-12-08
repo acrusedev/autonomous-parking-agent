@@ -1,10 +1,13 @@
 """Smoke-test the SAC configuration without CARLA."""
 
+from pathlib import Path
 import unittest
 
 import gymnasium as gym
 import numpy as np
+from stable_baselines3.common.callbacks import CallbackList
 
+from autonomous_parking_agent.train import _build_callbacks
 from autonomous_parking_agent.training import build_sac
 from test_models import observation_space
 
@@ -36,6 +39,15 @@ class _NumericParkingEnv(gym.Env):
 
 
 class TrainingTests(unittest.TestCase):
+    def test_training_callbacks_use_supported_container(self) -> None:
+        callbacks = _build_callbacks(
+            run_directory=Path("runs/test"),
+            checkpoint_freq=10,
+        )
+
+        self.assertIsInstance(callbacks, CallbackList)
+        self.assertEqual(len(callbacks.callbacks), 2)
+
     def test_sac_collects_and_updates_on_numeric_observations(self) -> None:
         env = _NumericParkingEnv()
         model = build_sac(

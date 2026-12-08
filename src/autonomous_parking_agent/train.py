@@ -87,16 +87,9 @@ def main() -> None:
                 model.load_replay_buffer(args.replay_buffer)
             reset_num_timesteps = False
 
-        callbacks = CallbackList(
-            (
-                CheckpointCallback(
-                    save_freq=args.checkpoint_freq,
-                    save_path=str(run_directory / "checkpoints"),
-                    name_prefix="parking_sac",
-                    save_replay_buffer=True,
-                ),
-                ParkingMetricsCallback(),
-            )
+        callbacks = _build_callbacks(
+            run_directory=run_directory,
+            checkpoint_freq=args.checkpoint_freq,
         )
         model.learn(
             total_timesteps=args.timesteps,
@@ -122,6 +115,25 @@ def main() -> None:
 
     status = "completed" if completed else "interrupted"
     print(f"Training {status}. Artifacts: {run_directory.resolve()}", flush=True)
+
+
+def _build_callbacks(
+    *,
+    run_directory: Path,
+    checkpoint_freq: int,
+) -> CallbackList:
+    """Build callbacks using the list required by Stable-Baselines3."""
+    return CallbackList(
+        [
+            CheckpointCallback(
+                save_freq=checkpoint_freq,
+                save_path=str(run_directory / "checkpoints"),
+                name_prefix="parking_sac",
+                save_replay_buffer=True,
+            ),
+            ParkingMetricsCallback(),
+        ]
+    )
 
 
 def _validate_arguments(
