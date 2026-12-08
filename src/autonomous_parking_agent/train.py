@@ -1,0 +1,149 @@
+"""Train the baseline SAC parking policy in one CARLA environment."""
+
+from __future__ import annotations
+
+import argparse
+from pathlib import Path
+
+from stable_baselines3 import SAC
+from stable_baselines3.common.callbacks import CallbackList, CheckpointCallback
+from stable_baselines3.common.monitor import Monitor
+
+from autonomous_parking_agent.parking_env import ParkingEnv, ParkingEnvConfig
+from autonomous_parking_agent.training import (
+    ParkingMetricsCallback,
+    build_sac,
+    new_run_directory,
+    write_run_metadata,
+)
+
+
+def main() -> None:
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--host", default="127.0.0.1")
+    parser.add_argument("--port", type=int, default=2000)
+    parser.add_argument("--seed", type=int, default=42)
+    parser.add_argument("--timesteps", type=int, default=100_000)
+    parser.add_argument("--run-root", type=Path, default=Path("runs"))
+    parser.add_argument("--device", default="auto")
+    parser.add_argument("--buffer-size", type=int, default=50_000)
+    parser.add_argument("--learning-starts", type=int, default=5_000)
+    parser.add_argument("--batch-size", type=int, default=128)
+    parser.add_argument("--checkpoint-freq", type=int, default=10_000)
+    parser.add_argument(
+        "--resume",
+        type=Path,
+        help="Existing SB3 .zip model to continue in a new run directory",
+    )
+    parser.add_argument(
+        "--replay-buffer",
+        type=Path,
+        help="Optional .pkl replay buffer used together with --resume",
+    )
+    args = parser.parse_args()
+    _validate_arguments(parser, args)
+
+    run_directory = new_run_directory(args.run_root, args.seed)
+    config = ParkingEnvConfig()
+    base_env: ParkingEnv | None = None
+    monitored_env: Monitor | None = None
+    model: SAC | None = None
+    completed = False
+    try:
+        base_env = ParkingEnv(
+            host=args.host,
+            port=args.port,
+            config=config,
+        )
+        write_run_metadata(
+            run_directory / "run.json",
+            arguments=vars(args),
+            env=base_env,
+            config=config,
+        )
+        monitored_env = Monitor(
+            base_env,
+            filename=str(run_directory / "monitor.csv"),
+            info_keywords=("success", "collision"),
+        )
+        if args.resume is None:
+            model = build_sac(
+                monitored_env,
+                seed=args.seed,
+                device=args.device,
+                buffer_size=args.buffer_size,
+                learning_starts=args.learning_starts,
+                batch_size=args.batch_size,
+                gamma=config.shaping_gamma,
+            )
+            reset_num_timesteps = True
+        else:
+            model = SAC.load(
+                args.resume,
+                env=monitored_env,
+                device=args.device,
+            )
+            if args.replay_buffer is not None:
+                model.load_replay_buffer(args.replay_buffer)
+            reset_num_timesteps = False
+
+        callbacks = CallbackList(
+            (
+                CheckpointCallback(
+                    save_freq=args.checkpoint_freq,
+                    save_path=str(run_directory / "checkpoints"),
+                    name_prefix="parking_sac",
+                    save_replay_buffer=True,
+                ),
+                ParkingMetricsCallback(),
+            )
+        )
+        model.learn(
+            total_timesteps=args.timesteps,
+            callback=callbacks,
+            log_interval=10,
+            reset_num_timesteps=reset_num_timesteps,
+        )
+        model.save(run_directory / "final_model")
+        model.save_replay_buffer(run_directory / "final_replay_buffer.pkl")
+        completed = True
+    except KeyboardInterrupt:
+        print("Training interrupted; saving the latest valid checkpoint.", flush=True)
+        if model is not None:
+            model.save(run_directory / "interrupted_model")
+            model.save_replay_buffer(
+                run_directory / "interrupted_replay_buffer.pkl"
+            )
+    finally:
+        if monitored_env is not None:
+            monitored_env.close()
+        elif base_env is not None:
+            base_env.close()
+
+    status = "completed" if completed else "interrupted"
+    print(f"Training {status}. Artifacts: {run_directory.resolve()}", flush=True)
+
+
+def _validate_arguments(
+    parser: argparse.ArgumentParser,
+    args: argparse.Namespace,
+) -> None:
+    positive = {
+        "--timesteps": args.timesteps,
+        "--buffer-size": args.buffer_size,
+        "--batch-size": args.batch_size,
+        "--checkpoint-freq": args.checkpoint_freq,
+    }
+    for name, value in positive.items():
+        if value <= 0:
+            parser.error(f"{name} must be positive")
+    if args.learning_starts < 0:
+        parser.error("--learning-starts must be non-negative")
+    if args.learning_starts >= args.buffer_size:
+        parser.error("--learning-starts must be smaller than --buffer-size")
+    if args.replay_buffer is not None and args.resume is None:
+        parser.error("--replay-buffer requires --resume")
+
+
+if __name__ == "__main__":
+    main()

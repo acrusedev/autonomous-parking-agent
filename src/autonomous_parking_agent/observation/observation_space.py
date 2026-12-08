@@ -58,7 +58,7 @@ def lidar_sectors(
         return result
 
     x, y, z, _ = points.T
-    distance = np.hypot(x, y, z)
+    distance = np.hypot(x, y)
     finite = np.isfinite(points).all(axis=1)
     height = z - ground_z
     height_edges = LIDAR_HEIGHT_EDGES_M.copy()
@@ -84,7 +84,9 @@ def lidar_sectors(
 
     sector_width = 2 * np.pi / sector_count
     angles = np.mod(np.arctan2(y[keep], x[keep]) + sector_width / 2, 2 * np.pi)
-    sectors = np.floor(angles / sector_width).astype(np.intp)
+    sectors = (
+        np.floor(angles / sector_width).astype(np.intp) % sector_count
+    )
     bands = height_band[keep].astype(np.intp)
     normalized_distance = (distance[keep] / range_m).astype(np.float32)
     np.minimum.at(result, (bands, sectors), normalized_distance)

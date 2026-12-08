@@ -1,8 +1,14 @@
 import argparse
 from contextlib import ExitStack, closing
+import math
 
 import carla
 
+from autonomous_parking_agent.control import (
+    DirectionAdapter,
+    ExecutedControl,
+    InvalidActionError,
+)
 from autonomous_parking_agent.lidar import EgoLidar
 from autonomous_parking_agent.parking_sensors import ParkingSensors
 from autonomous_parking_agent.world_generator import World, Generator
@@ -12,10 +18,34 @@ def main() -> None:
     parser = argparse.ArgumentParser()
     parser.add_argument("--debug-rays", action="store_true", help="Draw the parking sensor rays")
     parser.add_argument("--debug-lidar", action="store_true", help="Print LiDAR frame diagnostics")
+    parser.add_argument(
+        "--debug-control",
+        action="store_true",
+        help="Print requested actions and controls executed by the adapter",
+    )
+    parser.add_argument(
+        "--signed-throttle",
+        type=float,
+        default=0.0,
+        help="Diagnostic signed throttle in [-1, 1]",
+    )
+    parser.add_argument(
+        "--brake",
+        type=float,
+        default=0.0,
+        help="Diagnostic brake in [0, 1]",
+    )
+    parser.add_argument(
+        "--steer",
+        type=float,
+        default=0.0,
+        help="Diagnostic steering in [-1, 1]",
+    )
     preview_options = parser.add_mutually_exclusive_group()
     preview_options.add_argument("--rgb-preview", action="store_true", help="Show LiDAR over the RGB camera")
     preview_options.add_argument("--no-preview", action="store_true", help="Run without a preview window")
     args = parser.parse_args()
+    requested_action = (args.signed_throttle, args.brake, args.steer)
 
     # Setup
     client = carla.Client()
@@ -26,6 +56,8 @@ def main() -> None:
     try:
         carla_world = world.as_world()
         ego = _spawn_ego(carla_world)
+        adapter = DirectionAdapter()
+
         try:
             generator = Generator(carla_world, seed=42)
             try:
@@ -44,8 +76,15 @@ def main() -> None:
 
                         preview = resources.enter_context(closing(LidarCloudPreview(ego)))
                     while True:
-                        world.tick()
-                        frame = world.tick()
+                        executed = None
+                        speed = 0.0
+                        for _ in range(2):
+                            executed, speed = _apply_action(
+                                ego,
+                                adapter,
+                                requested_action,
+                            )
+                            frame = world.tick()
                         scan = lidar.read(frame)
                         snapshot = carla_world.get_snapshot()
                         if snapshot.frame != frame:
@@ -62,9 +101,21 @@ def main() -> None:
                                 f"lidar_time={scan.timestamp:.3f}s points={len(scan)}",
                                 flush=True,
                             )
+                        if args.debug_control:
+                            print(
+                                f"action={requested_action} "
+                                f"executed=({executed.throttle:.3f}, "
+                                f"{executed.brake:.3f}, {executed.steer:.3f}) "
+                                f"reverse={executed.reverse} "
+                                f"phase={adapter.snapshot.phase.value} "
+                                f"speed={speed:.3f}m/s",
+                                flush=True,
+                            )
             finally:
                 generator.close()
         finally:
+            if ego.is_alive:
+                ego.apply_control(adapter.emergency_stop().as_carla())
             ego.destroy()
     except KeyboardInterrupt:
         pass
@@ -90,3 +141,20 @@ def _spawn_ego(world: carla.World) -> carla.Vehicle:
     if ego is None:
         raise RuntimeError("Could not spawn ego at the parking approach")
     return ego
+
+
+def _apply_action(
+    ego: carla.Vehicle,
+    adapter: DirectionAdapter,
+    action: tuple[float, float, float],
+) -> tuple[ExecutedControl, float]:
+    """Apply one adapter update using the latest measured vehicle speed."""
+    velocity = ego.get_velocity()
+    speed = math.sqrt(velocity.x**2 + velocity.y**2 + velocity.z**2)
+    try:
+        executed = adapter.step(action, speed_mps=speed)
+    except InvalidActionError:
+        ego.apply_control(adapter.emergency_stop().as_carla())
+        raise
+    ego.apply_control(executed.as_carla())
+    return executed, speed

@@ -1,7 +1,7 @@
 [project]
 name = "autonomous-parking-agent"
 version = "0.1.0"
-description = "Add your description here"
+description = "Gymnasium and SAC environment for parallel parking in CARLA 1.0"
 readme = "README.md"
 authors = [
     { name = "acrusedev", email = "nominos09@gmail.com" }
@@ -12,11 +12,17 @@ dependencies = [
     "gymnasium>=1.4.0",
     "matplotlib>=3.11.2",
     "numpy>=2.2.6",
+    "stable-baselines3>=2.9.2",
+    "torch>=2.15.0",
 ]
 
 [project.scripts]
 autonomous-parking-agent = "autonomous_parking_agent:main"
 parking-scene = "autonomous_parking_agent.parking_scene:main"
+parking-random-agent = "autonomous_parking_agent.random_agent:main"
+parking-check-env = "autonomous_parking_agent.check_env:main"
+parking-train = "autonomous_parking_agent.train:main"
+parking-evaluate = "autonomous_parking_agent.evaluate:main"
 
 [build-system]
 requires = ["uv_build>=0.13.7,<0.14.0"]

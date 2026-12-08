@@ -11,7 +11,8 @@ class World:
         self.__client = client
         self.__map = Map()
         self.load_world()
-        self.__apply_settings(init=True)
+        self.__original_settings = self.__world.get_settings()
+        self.__apply_settings()
 
     def load_world(self):
         """
@@ -29,26 +30,19 @@ class World:
             self.__map.LAYERS_TO_BE_INCLUDED_IN_GENERATION_PROCESS
         )
 
-    def __apply_settings(self, init=True):
-        """Apply or restore CARLA world timing settings.
+    def __apply_settings(self):
+        """Apply CARLA world timing settings.
 
         Prepare a fixed 0.05 s world step and physics substeps for the scene.
         Scene generation runs asynchronously before the caller takes over ticking.
         """
         settings = self.__world.get_settings()
-
-        if init:
-            # Keep the world advancing while spawning and placing the scene.
-            settings.synchronous_mode = False
-
-            # World ticks every 0.05s
-            settings.fixed_delta_seconds = 0.05
-            # Max duration of one world update inside of one world tick
-            settings.max_substep_delta_time = 0.01
-            # Max number of world updates inside of one world tick
-            settings.max_substeps = 10
-        else:
-            settings.synchronous_mode = False
+        # Keep the world advancing while spawning and placing the scene.
+        settings.synchronous_mode = False
+        # World ticks every 0.05s.
+        settings.fixed_delta_seconds = 0.05
+        settings.max_substep_delta_time = 0.01
+        settings.max_substeps = 10
 
         self.__world.apply_settings(settings)
 
@@ -67,4 +61,4 @@ class World:
         self.__world.apply_settings(settings)
 
     def close(self):
-        self.__apply_settings(init=False)
+        self.__world.apply_settings(self.__original_settings)

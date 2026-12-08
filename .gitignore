@@ -16,3 +16,5 @@ CLAUDE.md
 /scripts/Invoke-WithCpuAffinity.ps1
 PLAN.md
 
+# Training artifacts
+runs/
