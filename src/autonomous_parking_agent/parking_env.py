@@ -55,6 +55,10 @@ class ParkingEnvConfig:
     success_reward: float = 100.0
     collision_penalty: float = -100.0
     shaping_gamma: float = 0.9967
+    potential_distance_scale_m: float = 250.0
+    potential_distance_weight: float = 20.0
+    potential_near_weight: float = 10.0
+    potential_near_scale_m: float = 3.0
     telemetry_speed_scale_mps: float = 10.0
     telemetry_yaw_rate_scale_rps: float = math.pi
 
@@ -70,6 +74,10 @@ class ParkingEnvConfig:
             self.success_reward,
             self.collision_penalty,
             self.shaping_gamma,
+            self.potential_distance_scale_m,
+            self.potential_distance_weight,
+            self.potential_near_weight,
+            self.potential_near_scale_m,
             self.telemetry_speed_scale_mps,
             self.telemetry_yaw_rate_scale_rps,
         )
@@ -90,6 +98,16 @@ class ParkingEnvConfig:
         if not 0.0 <= self.shaping_gamma <= 1.0:
             raise ValueError("shaping_gamma must be in [0, 1]")
         if (
+            self.potential_distance_scale_m <= 0.0
+            or self.potential_near_scale_m <= 0.0
+        ):
+            raise ValueError("Potential distance scales must be positive")
+        if (
+            self.potential_distance_weight < 0.0
+            or self.potential_near_weight < 0.0
+        ):
+            raise ValueError("Potential weights must be non-negative")
+        if (
             self.telemetry_speed_scale_mps <= 0.0
             or self.telemetry_yaw_rate_scale_rps <= 0.0
         ):
@@ -102,6 +120,58 @@ class ParkingEnvConfig:
     @property
     def max_episode_steps(self) -> int:
         return math.ceil(self.episode_seconds / self.action_seconds)
+
+
+def parking_potential(
+    *,
+    distance_m: float,
+    yaw_error_degrees: float,
+    config: ParkingEnvConfig,
+) -> float:
+    """Compute a bounded, non-negative shaping potential for ego pose.
+
+    Keeping ``Phi(state) >= 0`` with ``Phi(terminal) = 0`` preserves the
+    potential-based shaping contract without rewarding collisions or standing
+    still far from the parking gap.
+    """
+    distance = max(0.0, distance_m)
+    yaw_error_rad = min(
+        math.pi,
+        max(0.0, math.radians(abs(yaw_error_degrees))),
+    )
+    approach = config.potential_distance_weight * max(
+        0.0, 1.0 - distance / config.potential_distance_scale_m
+    )
+    alignment = 1.0 - 0.5 * (yaw_error_rad / math.pi)
+    near_goal = (
+        config.potential_near_weight
+        * math.exp(-distance / config.potential_near_scale_m)
+        * alignment
+    )
+    return approach + near_goal
+
+
+def compute_step_reward(
+    *,
+    previous_potential: float,
+    current_potential: float,
+    terminated: bool,
+    success: bool,
+    collision: bool,
+    config: ParkingEnvConfig,
+) -> tuple[float, dict[str, float], float]:
+    """Return total step reward, logged components, and next stored potential."""
+    next_potential = 0.0 if terminated else current_potential
+    shaping = config.shaping_gamma * next_potential - previous_potential
+    paid_success = success and not collision
+    reward_components = {
+        "time": config.time_penalty,
+        "shaping": shaping,
+        "success": config.success_reward if paid_success else 0.0,
+        "collision": config.collision_penalty if collision else 0.0,
+    }
+    reward = float(sum(reward_components.values()))
+    return reward, reward_components, next_potential
 
 
 class _CollisionMonitor:
@@ -382,18 +452,15 @@ class ParkingEnv(gym.Env[dict[str, FloatArray], FloatArray]):
         )
         observation = self._observation(snapshot, scan)
 
-        potential = 0.0 if terminated else self._potential()
-        shaping = (
-            self.config.shaping_gamma * potential - self._previous_potential
+        current_potential = 0.0 if terminated else self._potential()
+        reward, reward_components, self._previous_potential = compute_step_reward(
+            previous_potential=self._previous_potential,
+            current_potential=current_potential,
+            terminated=terminated,
+            success=success,
+            collision=collision,
+            config=self.config,
         )
-        self._previous_potential = potential
-        reward_components = {
-            "time": self.config.time_penalty,
-            "shaping": shaping,
-            "success": self.config.success_reward if success else 0.0,
-            "collision": self.config.collision_penalty if collision else 0.0,
-        }
-        reward = float(sum(reward_components.values()))
         info = {
             "success": success,
             "collision": collision,
@@ -576,9 +643,16 @@ class ParkingEnv(gym.Env[dict[str, FloatArray], FloatArray]):
         if self._scenario is None:
             raise RuntimeError("Cannot calculate reward without a scenario")
         transform = self._ego.get_transform()
-        distance = transform.location.distance(self._scenario.gap_center)
+        distance = math.hypot(
+            transform.location.x - self._scenario.gap_center.x,
+            transform.location.y - self._scenario.gap_center.y,
+        )
         yaw_error = abs(self._wrapped_degrees(transform.rotation.yaw - 90.0))
-        return -(distance + 0.5 * math.radians(yaw_error))
+        return parking_potential(
+            distance_m=distance,
+            yaw_error_degrees=yaw_error,
+            config=self.config,
+        )
 
     def _speed_mps(self) -> float:
         velocity = self._ego.get_velocity()
