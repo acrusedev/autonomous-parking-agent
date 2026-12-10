@@ -22,6 +22,13 @@ from autonomous_parking_agent.models import ParkingFeaturesExtractor
 from autonomous_parking_agent.parking_env import ParkingEnv, ParkingEnvConfig
 
 
+THROTTLE_ACTION_INDEX = 0
+BRAKE_ACTION_INDEX = 1
+INITIAL_THROTTLE_LOGIT_BIAS = 0.3
+INITIAL_BRAKE_LOGIT_BIAS = -1.5
+SAC_TARGET_ENTROPY = -1.0
+
+
 def build_sac(
     env: gym.Env,
     *,
@@ -33,7 +40,7 @@ def build_sac(
     gamma: float = 0.9967,
 ) -> SAC:
     """Build the project's reproducible baseline SAC configuration."""
-    return SAC(
+    model = SAC(
         "MultiInputPolicy",
         env,
         learning_rate=3e-4,
@@ -45,6 +52,7 @@ def build_sac(
         train_freq=(1, "step"),
         gradient_steps=1,
         ent_coef="auto",
+        target_entropy=SAC_TARGET_ENTROPY,
         policy_kwargs={
             "features_extractor_class": ParkingFeaturesExtractor,
             "features_extractor_kwargs": {"features_dim": 128},
@@ -54,6 +62,19 @@ def build_sac(
         device=device,
         verbose=1,
     )
+    # SB3 maps tanh(0)=0 to brake=0.5 in [0, 1]; bias brake below the adapter
+    # deadzone and nudge throttle slightly forward so early episodes reach the
+    # parking gap instead of jittering in place under direction-switch braking.
+    mu_layer = model.actor.mu
+    if (
+        isinstance(mu_layer, torch.nn.Linear)
+        and mu_layer.bias is not None
+        and mu_layer.bias.numel() > BRAKE_ACTION_INDEX
+    ):
+        with torch.no_grad():
+            mu_layer.bias[THROTTLE_ACTION_INDEX] = INITIAL_THROTTLE_LOGIT_BIAS
+            mu_layer.bias[BRAKE_ACTION_INDEX] = INITIAL_BRAKE_LOGIT_BIAS
+    return model
 
 
 class ParkingMetricsCallback(BaseCallback):
@@ -71,13 +92,18 @@ class ParkingMetricsCallback(BaseCallback):
         return True
 
 
-def new_run_directory(root: Path, seed: int) -> Path:
+def new_run_directory(
+    root: Path,
+    seed: int,
+    *,
+    prefix: str = "sac",
+) -> Path:
     """Create a unique run directory without overwriting an experiment."""
     timestamp = datetime.now().strftime("%Y%m%d-%H%M%S")
-    candidate = root / f"sac-{timestamp}-seed{seed}"
+    candidate = root / f"{prefix}-{timestamp}-seed{seed}"
     suffix = 1
     while candidate.exists():
-        candidate = root / f"sac-{timestamp}-seed{seed}-{suffix}"
+        candidate = root / f"{prefix}-{timestamp}-seed{seed}-{suffix}"
         suffix += 1
     candidate.mkdir(parents=True)
     return candidate

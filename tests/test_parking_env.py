@@ -5,8 +5,12 @@ import unittest
 from autonomous_parking_agent.parking_env import (
     ParkingEnv,
     ParkingEnvConfig,
+    box_overshoot_distance,
     compute_step_reward,
     parking_potential,
+    pose_penalty,
+    select_approach_y,
+    standstill_brake_penalty,
 )
 
 
@@ -37,9 +41,15 @@ def _rollout_returns(
             yaw_error_degrees=yaw_deg,
             config=config,
         )
+        current_pose_cost = pose_penalty(
+            distance_m=distance_m,
+            yaw_error_degrees=yaw_deg,
+            config=config,
+        )
         reward, _, previous_potential = compute_step_reward(
             previous_potential=previous_potential,
             current_potential=current_potential,
+            pose_cost=current_pose_cost,
             terminated=terminated,
             success=step_success,
             collision=step_collision,
@@ -70,6 +80,18 @@ class ParkingEnvConfigTests(unittest.TestCase):
             {"potential_distance_weight": -1.0},
             {"potential_near_weight": -0.1},
             {"potential_near_scale_m": 0.0},
+            {"pose_distance_weight": -0.1},
+            {"pose_distance_scale_m": 0.0},
+            {"pose_yaw_weight": -0.1},
+            {"pose_yaw_scale_m": 0.0},
+            {"pose_yaw_saturation_degrees": 0.0},
+            {"standstill_brake_penalty_weight": -0.01},
+            {"diagnostic_goal_scale_m": 0.0},
+            {"gap_extra_length_m": -0.5},
+            {"approach_distance_min_m": 5.0},
+            {"approach_distance_max_m": 15.0},
+            {"approach_distance_min_m": -1.0, "approach_distance_max_m": 5.0},
+            {"approach_distance_min_m": 15.0, "approach_distance_max_m": 5.0},
             {"telemetry_speed_scale_mps": 0.0},
         )
         for values in invalid_configs:
@@ -80,6 +102,26 @@ class ParkingEnvConfigTests(unittest.TestCase):
     def test_wraps_angle_around_180_degrees(self) -> None:
         self.assertAlmostEqual(ParkingEnv._wrapped_degrees(190.0), -170.0)
         self.assertAlmostEqual(ParkingEnv._wrapped_degrees(-190.0), 170.0)
+
+    def test_select_approach_y_offsets_behind_gap_and_clamps_to_street_start(
+        self,
+    ) -> None:
+        self.assertAlmostEqual(
+            select_approach_y(
+                gap_center_y=20.0,
+                street_start_y=-102.0,
+                approach_distance_m=8.5,
+            ),
+            11.5,
+        )
+        self.assertAlmostEqual(
+            select_approach_y(
+                gap_center_y=-80.0,
+                street_start_y=-102.0,
+                approach_distance_m=40.0,
+            ),
+            -102.0,
+        )
 
 
 class ParkingRewardTests(unittest.TestCase):
@@ -142,6 +184,131 @@ class ParkingRewardTests(unittest.TestCase):
                 self.assertTrue(all(reward < 0.0 for reward in step_rewards))
                 self.assertLess(undiscounted, 0.0)
                 self.assertLess(discounted, 0.0)
+
+    def test_approaching_gap_strictly_beats_standing_still_even_without_success(
+        self,
+    ) -> None:
+        # Even before discovering the terminal +100 success, moving into the gap
+        # must have strictly higher discounted value than sitting idle at start.
+        idle_undisc, idle_disc, _ = _rollout_returns(
+            [(8.0, 0.0)] * 401,
+            config=self.config,
+        )
+        approach = [(8.0 - 0.4 * step, 0.0) for step in range(21)]
+        near_goal_poses = approach + [(0.2, 2.0)] * 380
+        near_undisc, near_disc, near_steps = _rollout_returns(
+            near_goal_poses,
+            config=self.config,
+        )
+
+        self.assertGreater(near_disc, idle_disc + 15.0)
+        self.assertGreater(near_undisc, idle_undisc)
+        # Never pays a positive reward for sitting near the gap without success.
+        self.assertLess(near_steps[-1], 0.0)
+
+    def test_surviving_far_from_gap_is_still_better_than_crashing(self) -> None:
+        _, far_idle_disc, _ = _rollout_returns(
+            [(180.0, 0.0)] * 1201,
+            config=self.config,
+        )
+        _, crash_disc, _ = _rollout_returns(
+            [(180.0, 0.0), (180.0, 0.0)],
+            config=self.config,
+            collision=True,
+        )
+
+        self.assertGreater(far_idle_disc, crash_disc + 30.0)
+
+    def test_box_overshoot_is_zero_only_when_all_points_are_inside(self) -> None:
+        inside = box_overshoot_distance(
+            points_xy=((184.5, -2.0), (186.5, -2.0), (184.5, 2.0), (186.5, 2.0)),
+            x_min=184.15,
+            x_max=186.85,
+            y_min=-3.0,
+            y_max=3.0,
+        )
+        half_outside = box_overshoot_distance(
+            points_xy=((185.0, -1.0), (186.0, -1.0), (188.85, 1.0), (188.85, -1.0)),
+            x_min=184.15,
+            x_max=186.85,
+            y_min=-3.0,
+            y_max=3.0,
+        )
+
+        self.assertEqual(inside, 0.0)
+        self.assertAlmostEqual(half_outside, 1.0)
+
+    def test_entry_curve_is_strictly_monotonic_from_road_to_aligned_bay(
+        self,
+    ) -> None:
+        stages = (
+            (3.4, 0.0),   # straight on the road beside the gap
+            (2.0, 30.0),  # turning right to enter the bay
+            (0.8, 35.0),  # halfway into the bay
+            (0.3, 15.0),  # straightening inside the bay
+            (0.0, 2.0),   # aligned inside the parking rectangle
+        )
+        poses = [
+            pose_penalty(distance_m=d, yaw_error_degrees=y, config=self.config)
+            for d, y in stages
+        ]
+        potentials = [
+            parking_potential(distance_m=d, yaw_error_degrees=y, config=self.config)
+            for d, y in stages
+        ]
+
+        for earlier, later in zip(poses, poses[1:]):
+            self.assertGreater(later, earlier)
+        for earlier, later in zip(potentials, potentials[1:]):
+            self.assertGreater(later, earlier)
+
+        # Crooked 50-deg pose inside the bay is strictly worse than straightening.
+        crooked_pose = pose_penalty(
+            distance_m=0.8,
+            yaw_error_degrees=50.0,
+            config=self.config,
+        )
+        self.assertLess(crooked_pose, poses[3] - 0.03)
+
+    def test_standstill_brake_penalty_creates_gradient_only_when_stopped_outside_gap(
+        self,
+    ) -> None:
+        high_brake = standstill_brake_penalty(
+            requested_brake=0.88,
+            speed_mps=0.0,
+            inside_goal=False,
+            config=self.config,
+        )
+        mid_brake = standstill_brake_penalty(
+            requested_brake=0.40,
+            speed_mps=0.0,
+            inside_goal=False,
+            config=self.config,
+        )
+        no_brake = standstill_brake_penalty(
+            requested_brake=0.0,
+            speed_mps=0.0,
+            inside_goal=False,
+            config=self.config,
+        )
+        moving_brake = standstill_brake_penalty(
+            requested_brake=0.88,
+            speed_mps=0.5,
+            inside_goal=False,
+            config=self.config,
+        )
+        inside_gap_brake = standstill_brake_penalty(
+            requested_brake=0.88,
+            speed_mps=0.0,
+            inside_goal=True,
+            config=self.config,
+        )
+
+        self.assertLess(high_brake, mid_brake)
+        self.assertLess(mid_brake, no_brake)
+        self.assertEqual(no_brake, 0.0)
+        self.assertEqual(moving_brake, 0.0)
+        self.assertEqual(inside_gap_brake, 0.0)
 
     def test_oscillation_and_passing_gap_are_penalized_and_worse_than_success(self) -> None:
         start_distance = 120.0

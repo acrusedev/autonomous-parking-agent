@@ -15,14 +15,22 @@ class ParkingSpace:
 
 
 class GoalSpot:
-    def __init__(self, vehicle: carla.Vehicle):
+    def __init__(
+        self,
+        vehicle: carla.Vehicle,
+        *,
+        extra_length_m: float = 2.0,
+    ):
+        if extra_length_m < 0.0:
+            raise ValueError("extra_length_m must be non-negative")
         ext = vehicle.bounding_box.extent
         self.length = 2.0 * ext.x
         self.width = 2.0 * ext.y
+        self.extra_length_m = extra_length_m
 
     def dimensions(self) -> tuple[float, float]:
         # Leave extra space for parking maneuvers.
-        return self.length + 2.0, self.width
+        return self.length + self.extra_length_m, self.width
 
 
 @dataclass(frozen=True)
@@ -39,6 +47,7 @@ class Generator:
         self._seed = seed if seed is not None else random.randrange(2**32)
         self._rnd = random.Random(self._seed)
         self._vehicles: list[carla.Vehicle] = []
+        self._blueprint_dimensions: dict[str, tuple[float, float]] = {}
         self._blueprints = sorted(
             (
                 blueprint
@@ -51,21 +60,24 @@ class Generator:
         if not self._blueprints:
             raise RuntimeError("No four-wheel vehicle blueprints available")
 
-    def generate_vehicle(self) -> carla.Vehicle:
-        blueprint = self._rnd.choice(self._blueprints)
+    def generate_vehicle(
+        self,
+        blueprint: carla.ActorBlueprint | None = None,
+    ) -> carla.Vehicle:
+        chosen = blueprint or self._rnd.choice(self._blueprints)
         start = ParkingSpace.start
         # Keep staging clear of tall parked vehicles and allow another slot
         # while CARLA processes the previous vehicle's move.
         for height in (15.0, 25.0, 35.0):
             staging = carla.Transform(carla.Location(start.x, start.y, start.z + height))
-            vehicle = self._world.try_spawn_actor(blueprint, staging)
+            vehicle = self._world.try_spawn_actor(chosen, staging)
             if vehicle is not None:
                 break
         else:
-            raise RuntimeError(f"No free staging position for {blueprint.id}")
+            raise RuntimeError(f"No free staging position for {chosen.id}")
         if not isinstance(vehicle, carla.Vehicle):
             vehicle.destroy()
-            raise TypeError(f"{blueprint.id} did not spawn a vehicle")
+            raise TypeError(f"{chosen.id} did not spawn a vehicle")
         self._vehicles.append(vehicle)
         vehicle.set_simulate_physics(False)
         return vehicle
@@ -122,42 +134,78 @@ class Generator:
         spacing = 0.0
 
         while direction * (end - cursor) >= min_ego_span:
-            vehicle = self.generate_vehicle()
-            corners = vehicle.bounding_box.get_world_vertices(relative_transform)
-            min_x = min(corner.x for corner in corners)
-            max_x = max(corner.x for corner in corners)
-            min_y = min(corner.y for corner in corners)
-            max_y = max(corner.y for corner in corners)
-            if max_x - min_x > space.width:
-                self._destroy_last_vehicle()
-                return False
-
-            length = max_y - min_y
             remaining = direction * (end - cursor)
-            if remaining < length + (0.5 if spacing else 0.0):
-                self._destroy_last_vehicle()
+            min_gap = 0.5 if spacing else 0.0
+            max_length = remaining - min_gap
+            if max_length <= 0.0:
                 return False
 
-            near_edge = cursor + direction * min(spacing, remaining - length)
-            far_edge = near_edge + direction * length
-            near_offset = min_y if direction > 0 else max_y
-            location = carla.Location(
-                space.x_axis - (min_x + max_x) / 2,
-                near_edge - near_offset,
-                space.start.z,
-            )
-            vehicle.set_transform(carla.Transform(location, rotation))
-            cursor = far_edge
-            spacing = self._rnd.uniform(0.5, spacing_max)
+            candidates = [
+                blueprint
+                for blueprint in self._blueprints
+                if self._blueprint_fits(blueprint.id, space.width, max_length)
+            ]
+            if not candidates:
+                return False
+            self._rnd.shuffle(candidates)
+
+            placed = False
+            for blueprint in candidates[:12]:
+                vehicle = self.generate_vehicle(blueprint)
+                corners = vehicle.bounding_box.get_world_vertices(relative_transform)
+                min_x = min(corner.x for corner in corners)
+                max_x = max(corner.x for corner in corners)
+                min_y = min(corner.y for corner in corners)
+                max_y = max(corner.y for corner in corners)
+                width = max_x - min_x
+                length = max_y - min_y
+                self._blueprint_dimensions[blueprint.id] = (width, length)
+                if width > space.width or length > max_length:
+                    self._destroy_last_vehicle()
+                    continue
+
+                near_edge = cursor + direction * min(spacing, remaining - length)
+                far_edge = near_edge + direction * length
+                near_offset = min_y if direction > 0 else max_y
+                location = carla.Location(
+                    space.x_axis - (min_x + max_x) / 2,
+                    near_edge - near_offset,
+                    space.start.z,
+                )
+                vehicle.set_transform(carla.Transform(location, rotation))
+                cursor = far_edge
+                spacing = self._rnd.uniform(0.5, spacing_max)
+                placed = True
+                break
+
+            if not placed:
+                return False
 
         return spacing > 0.0
 
-    def generate_scenario(self, ego: carla.Vehicle) -> ParkingScenario:
+    def _blueprint_fits(
+        self,
+        blueprint_id: str,
+        max_width: float,
+        max_length: float,
+    ) -> bool:
+        dimensions = self._blueprint_dimensions.get(blueprint_id)
+        if dimensions is None:
+            return True
+        width, length = dimensions
+        return width <= max_width and length <= max_length
+
+    def generate_scenario(
+        self,
+        ego: carla.Vehicle,
+        *,
+        gap_extra_length_m: float = 2.0,
+    ) -> ParkingScenario:
         """Populate the lane and return the gap geometry and parked vehicles."""
         self.close()
         self._rnd.seed(self._seed)
         space = ParkingSpace()
-        goal = GoalSpot(ego)
+        goal = GoalSpot(ego, extra_length_m=gap_extra_length_m)
         gap_length, _ = goal.dimensions()
         y_start, y_end = sorted((space.start.y, space.end.y))
         center_clearance = 10.0 + gap_length / 2.0
@@ -170,7 +218,7 @@ class Generator:
             raise ValueError("Ego or parking gap does not fit the configured lane")
 
         try:
-            for _ in range(4):
+            for _ in range(20):
                 center_y = self._rnd.uniform(min_y, max_y)
                 lower_edge = center_y - gap_length / 2.0
                 upper_edge = center_y + gap_length / 2.0

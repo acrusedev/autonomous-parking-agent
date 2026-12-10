@@ -81,7 +81,8 @@ class ControlConfig:
 
     throttle_deadzone: float = 0.05
     direction_switch_threshold: float = 0.15
-    brake_priority_threshold: float = 0.05
+    brake_deadzone: float = 0.25
+    brake_priority_threshold: float = 0.25
     stop_speed_mps: float = 0.05
     switching_brake: float = 1.0
 
@@ -89,6 +90,7 @@ class ControlConfig:
         values = (
             self.throttle_deadzone,
             self.direction_switch_threshold,
+            self.brake_deadzone,
             self.brake_priority_threshold,
             self.stop_speed_mps,
             self.switching_brake,
@@ -99,6 +101,8 @@ class ControlConfig:
             raise ValueError(
                 "Expected 0 <= throttle_deadzone < direction_switch_threshold <= 1"
             )
+        if not 0.0 <= self.brake_deadzone <= 1.0:
+            raise ValueError("brake_deadzone must be in [0, 1]")
         if not 0.0 <= self.brake_priority_threshold <= 1.0:
             raise ValueError("brake_priority_threshold must be in [0, 1]")
         if self.stop_speed_mps < 0.0:
@@ -270,15 +274,17 @@ class DirectionAdapter:
             and abs(signed_throttle) > self.config.throttle_deadzone
             else 0.0
         )
-        if (
-            action.brake > 0.0
-            and action.brake >= self.config.brake_priority_threshold
-        ):
+        brake = (
+            action.brake
+            if action.brake > 0.0 and action.brake >= self.config.brake_deadzone
+            else 0.0
+        )
+        if brake > 0.0 and brake >= self.config.brake_priority_threshold:
             throttle = 0.0
         return self._record(
             ExecutedControl(
                 throttle=throttle,
-                brake=action.brake,
+                brake=brake,
                 steer=action.steer,
                 reverse=self._current_direction is Direction.REVERSE,
             )

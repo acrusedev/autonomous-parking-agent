@@ -41,6 +41,27 @@ class ParkingFeaturesExtractorTests(unittest.TestCase):
         self.assertEqual(features.shape, (2, 64))
         self.assertTrue(torch.isfinite(features).all())
 
+    def test_encodes_optional_diagnostic_goal_block(self) -> None:
+        space = observation_space()
+        space.spaces["diagnostic_goal"] = spaces.Box(
+            -1.0,
+            1.0,
+            shape=(4,),
+            dtype=np.float32,
+        )
+        extractor = ParkingFeaturesExtractor(space, features_dim=64)
+        batch = {
+            key: torch.as_tensor(
+                np.stack((subspace.sample(), subspace.sample()))
+            )
+            for key, subspace in space.spaces.items()
+        }
+
+        features = extractor(batch)
+
+        self.assertEqual(features.shape, (2, 64))
+        self.assertTrue(torch.isfinite(features).all())
+
     def test_rejects_missing_observation_block(self) -> None:
         space = observation_space()
         del space.spaces["lidar"]

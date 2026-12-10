@@ -11,7 +11,7 @@ from typing import Any
 import numpy as np
 from stable_baselines3 import SAC
 
-from autonomous_parking_agent.parking_env import ParkingEnv
+from autonomous_parking_agent.parking_env import ParkingEnv, ParkingEnvConfig
 
 
 def main() -> None:
@@ -28,12 +28,51 @@ def main() -> None:
         default=True,
         help="Enable CARLA viewport rendering during evaluation (use --no-render for faster headless runs)",
     )
+    parser.add_argument(
+        "--approach-min",
+        type=float,
+        default=None,
+        help="Minimum start distance (meters) behind the parking gap",
+    )
+    parser.add_argument(
+        "--approach-max",
+        type=float,
+        default=None,
+        help="Maximum start distance (meters) behind the parking gap",
+    )
+    parser.add_argument(
+        "--gap-extra",
+        type=float,
+        default=2.0,
+        help="Extra gap length beyond ego length in meters (default: 2.0)",
+    )
+    parser.add_argument(
+        "--episode-seconds",
+        type=float,
+        default=120.0,
+        help="Maximum simulated episode duration in seconds",
+    )
+    parser.add_argument(
+        "--diagnostic-goal-obs",
+        action="store_true",
+        help="DIAGNOSTIC ONLY: evaluate a model trained with --diagnostic-goal-obs",
+    )
     parser.add_argument("--follow", action="store_true")
     parser.add_argument("--lidar-preview", action="store_true")
     parser.add_argument("--output", type=Path)
     args = parser.parse_args()
     if args.episodes <= 0:
         parser.error("--episodes must be positive")
+    try:
+        config = ParkingEnvConfig(
+            episode_seconds=args.episode_seconds,
+            gap_extra_length_m=args.gap_extra,
+            approach_distance_min_m=args.approach_min,
+            approach_distance_max_m=args.approach_max,
+            diagnostic_goal_observation=args.diagnostic_goal_obs,
+        )
+    except ValueError as error:
+        parser.error(str(error))
 
     output = args.output or (
         args.model.parent
@@ -45,6 +84,7 @@ def main() -> None:
         env = ParkingEnv(
             host=args.host,
             port=args.port,
+            config=config,
             no_rendering_mode=not args.render,
         )
         model = SAC.load(args.model, env=env, device=args.device)
@@ -100,7 +140,16 @@ def main() -> None:
     output.parent.mkdir(parents=True, exist_ok=True)
     output.write_text(
         json.dumps(
-            {"model": str(args.model), "summary": summary, "episodes": records},
+            {
+                "model": str(args.model),
+                "experiment_mode": (
+                    "diagnostic_goal"
+                    if config.diagnostic_goal_observation
+                    else "sensor_only"
+                ),
+                "summary": summary,
+                "episodes": records,
+            },
             indent=2,
         ),
         encoding="utf-8",

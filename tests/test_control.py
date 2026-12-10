@@ -47,6 +47,13 @@ class DirectionAdapterTests(unittest.TestCase):
         self.assertEqual(control.throttle, 0.0)
         self.assertEqual(control.brake, 0.4)
 
+    def test_brake_below_deadzone_does_not_suppress_throttle(self) -> None:
+        control = self.adapter.step((0.6, 0.24, -0.1), speed_mps=1.0)
+
+        self.assertEqual(control.throttle, 0.6)
+        self.assertEqual(control.brake, 0.0)
+        self.assertEqual(control.steer, -0.1)
+
     def test_zero_priority_threshold_does_not_suppress_throttle_without_brake(self) -> None:
         adapter = DirectionAdapter(ControlConfig(brake_priority_threshold=0.0))
 

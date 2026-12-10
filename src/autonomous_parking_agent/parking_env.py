@@ -5,7 +5,7 @@ from __future__ import annotations
 from dataclasses import dataclass
 import math
 from queue import Empty, Queue
-from typing import TYPE_CHECKING, Any
+from typing import TYPE_CHECKING, Any, Iterable
 
 import carla
 import gymnasium as gym
@@ -56,9 +56,20 @@ class ParkingEnvConfig:
     collision_penalty: float = -100.0
     shaping_gamma: float = 0.9967
     potential_distance_scale_m: float = 250.0
-    potential_distance_weight: float = 20.0
+    potential_distance_weight: float = 15.0
     potential_near_weight: float = 10.0
-    potential_near_scale_m: float = 3.0
+    potential_near_scale_m: float = 2.0
+    pose_distance_weight: float = 0.22
+    pose_distance_scale_m: float = 4.0
+    pose_yaw_weight: float = 0.08
+    pose_yaw_scale_m: float = 1.5
+    pose_yaw_saturation_degrees: float = 45.0
+    standstill_brake_penalty_weight: float = 0.05
+    diagnostic_goal_observation: bool = False
+    diagnostic_goal_scale_m: float = 20.0
+    gap_extra_length_m: float = 2.0
+    approach_distance_min_m: float | None = None
+    approach_distance_max_m: float | None = None
     telemetry_speed_scale_mps: float = 10.0
     telemetry_yaw_rate_scale_rps: float = math.pi
 
@@ -78,6 +89,14 @@ class ParkingEnvConfig:
             self.potential_distance_weight,
             self.potential_near_weight,
             self.potential_near_scale_m,
+            self.pose_distance_weight,
+            self.pose_distance_scale_m,
+            self.pose_yaw_weight,
+            self.pose_yaw_scale_m,
+            self.pose_yaw_saturation_degrees,
+            self.standstill_brake_penalty_weight,
+            self.diagnostic_goal_scale_m,
+            self.gap_extra_length_m,
             self.telemetry_speed_scale_mps,
             self.telemetry_yaw_rate_scale_rps,
         )
@@ -108,6 +127,45 @@ class ParkingEnvConfig:
         ):
             raise ValueError("Potential weights must be non-negative")
         if (
+            self.pose_distance_scale_m <= 0.0
+            or self.pose_yaw_scale_m <= 0.0
+            or self.pose_yaw_saturation_degrees <= 0.0
+        ):
+            raise ValueError("Pose cost distance and yaw scales must be positive")
+        if (
+            self.pose_distance_weight < 0.0
+            or self.pose_yaw_weight < 0.0
+        ):
+            raise ValueError("Pose cost weights must be non-negative")
+        if self.standstill_brake_penalty_weight < 0.0:
+            raise ValueError("standstill_brake_penalty_weight must be non-negative")
+        if self.diagnostic_goal_scale_m <= 0.0:
+            raise ValueError("diagnostic_goal_scale_m must be positive")
+        if self.gap_extra_length_m < 0.0:
+            raise ValueError("gap_extra_length_m must be non-negative")
+        if (self.approach_distance_min_m is None) != (
+            self.approach_distance_max_m is None
+        ):
+            raise ValueError(
+                "Set both approach_distance_min_m and approach_distance_max_m, "
+                "or neither"
+            )
+        if (
+            self.approach_distance_min_m is not None
+            and self.approach_distance_max_m is not None
+        ):
+            if not (
+                math.isfinite(self.approach_distance_min_m)
+                and math.isfinite(self.approach_distance_max_m)
+            ):
+                raise ValueError("Approach distance bounds must be finite")
+            if self.approach_distance_min_m < 0.0:
+                raise ValueError("approach_distance_min_m must be non-negative")
+            if self.approach_distance_max_m < self.approach_distance_min_m:
+                raise ValueError(
+                    "approach_distance_max_m must be >= approach_distance_min_m"
+                )
+        if (
             self.telemetry_speed_scale_mps <= 0.0
             or self.telemetry_yaw_rate_scale_rps <= 0.0
         ):
@@ -120,6 +178,32 @@ class ParkingEnvConfig:
     @property
     def max_episode_steps(self) -> int:
         return math.ceil(self.episode_seconds / self.action_seconds)
+
+
+def box_overshoot_distance(
+    *,
+    points_xy: Iterable[tuple[float, float]],
+    x_min: float,
+    x_max: float,
+    y_min: float,
+    y_max: float,
+) -> float:
+    """Return mean Euclidean distance of points outside the parking rectangle.
+
+    Equals ``0.0`` if and only if every point lies inside ``[x_min, x_max] x
+    [y_min, y_max]``, aligning dense shaping directly with full-footprint
+    containment instead of vehicle center distance alone.
+    """
+    total = 0.0
+    count = 0
+    for x, y in points_xy:
+        dx = x_min - x if x < x_min else (x - x_max if x > x_max else 0.0)
+        dy = y_min - y if y < y_min else (y - y_max if y > y_max else 0.0)
+        total += math.hypot(dx, dy)
+        count += 1
+    if count == 0:
+        raise ValueError("points_xy must not be empty")
+    return total / count
 
 
 def parking_potential(
@@ -135,14 +219,15 @@ def parking_potential(
     still far from the parking gap.
     """
     distance = max(0.0, distance_m)
-    yaw_error_rad = min(
-        math.pi,
-        max(0.0, math.radians(abs(yaw_error_degrees))),
+    yaw_gate = max(0.0, 1.0 - distance / config.pose_yaw_scale_m)
+    yaw_fraction = min(
+        1.0,
+        max(0.0, abs(yaw_error_degrees)) / config.pose_yaw_saturation_degrees,
     )
     approach = config.potential_distance_weight * max(
         0.0, 1.0 - distance / config.potential_distance_scale_m
     )
-    alignment = 1.0 - 0.5 * (yaw_error_rad / math.pi)
+    alignment = 1.0 - 0.6 * yaw_gate * yaw_fraction
     near_goal = (
         config.potential_near_weight
         * math.exp(-distance / config.potential_near_scale_m)
@@ -151,10 +236,66 @@ def parking_potential(
     return approach + near_goal
 
 
+def pose_penalty(
+    *,
+    distance_m: float,
+    yaw_error_degrees: float,
+    config: ParkingEnvConfig,
+) -> float:
+    """Return a non-positive step cost that shrinks smoothly as ego parks.
+
+    Yaw alignment is gated to ``distance < pose_yaw_scale_m`` so turning from
+    the driving lane toward the parking bay is never penalized, while crooked
+    poses inside the bay are smoothly guided toward parallel alignment.
+    """
+    distance = max(0.0, distance_m)
+    yaw_gate = max(0.0, 1.0 - distance / config.pose_yaw_scale_m)
+    yaw_fraction = min(
+        1.0,
+        max(0.0, abs(yaw_error_degrees)) / config.pose_yaw_saturation_degrees,
+    )
+    distance_cost = distance / (distance + config.pose_distance_scale_m)
+    alignment_cost = yaw_gate * yaw_fraction
+    return -(
+        config.pose_distance_weight * distance_cost
+        + config.pose_yaw_weight * alignment_cost
+    )
+
+
+def standstill_brake_penalty(
+    *,
+    requested_brake: float,
+    speed_mps: float,
+    inside_goal: bool,
+    config: ParkingEnvConfig,
+) -> float:
+    """Penalize holding the brake while stopped outside the parking rectangle.
+
+    Provides a smooth non-zero gradient across ``brake in [0, 1]`` so SAC does
+    not get trapped on a flat zero-motion plateau when ``brake`` exceeds the
+    adapter deadzone. Returns ``0.0`` while moving or inside the parking box.
+    """
+    if inside_goal or speed_mps >= config.success_speed_mps:
+        return 0.0
+    return -config.standstill_brake_penalty_weight * max(0.0, requested_brake)
+
+
+def select_approach_y(
+    *,
+    gap_center_y: float,
+    street_start_y: float,
+    approach_distance_m: float,
+) -> float:
+    """Compute the ego start Y coordinate without leaving the street start."""
+    return max(street_start_y, gap_center_y - approach_distance_m)
+
+
 def compute_step_reward(
     *,
     previous_potential: float,
     current_potential: float,
+    pose_cost: float = 0.0,
+    idle_brake_cost: float = 0.0,
     terminated: bool,
     success: bool,
     collision: bool,
@@ -166,6 +307,8 @@ def compute_step_reward(
     paid_success = success and not collision
     reward_components = {
         "time": config.time_penalty,
+        "pose": 0.0 if terminated else pose_cost,
+        "idle_brake": 0.0 if terminated else idle_brake_cost,
         "shaping": shaping,
         "success": config.success_reward if paid_success else 0.0,
         "collision": config.collision_penalty if collision else 0.0,
@@ -257,44 +400,50 @@ class ParkingEnv(gym.Env[dict[str, FloatArray], FloatArray]):
             high=np.asarray((1.0, 1.0, 1.0), dtype=np.float32),
             dtype=np.float32,
         )
-        self.observation_space = spaces.Dict(
-            {
-                "parking": spaces.Box(
-                    0.0,
-                    1.0,
-                    shape=(len(PARKING_DIRECTIONS),),
+        observation_spaces: dict[str, spaces.Space[Any]] = {
+            "parking": spaces.Box(
+                0.0,
+                1.0,
+                shape=(len(PARKING_DIRECTIONS),),
+                dtype=np.float32,
+            ),
+            "lidar": spaces.Box(
+                0.0,
+                1.0,
+                shape=(LIDAR_HEIGHT_BANDS, LIDAR_SECTORS),
+                dtype=np.float32,
+            ),
+            "telemetry": spaces.Box(
+                -1.0,
+                1.0,
+                shape=(3,),
+                dtype=np.float32,
+            ),
+            "last_action": spaces.Box(
+                low=self.action_space.low.copy(),
+                high=self.action_space.high.copy(),
+                dtype=np.float32,
+            ),
+            "adapter": spaces.Box(
+                low=np.asarray(
+                    (-1.0, -1.0, 0.0, 0.0, 0.0, -1.0),
                     dtype=np.float32,
                 ),
-                "lidar": spaces.Box(
-                    0.0,
-                    1.0,
-                    shape=(LIDAR_HEIGHT_BANDS, LIDAR_SECTORS),
+                high=np.asarray(
+                    (1.0, 1.0, 1.0, 1.0, 1.0, 1.0),
                     dtype=np.float32,
                 ),
-                "telemetry": spaces.Box(
-                    -1.0,
-                    1.0,
-                    shape=(3,),
-                    dtype=np.float32,
-                ),
-                "last_action": spaces.Box(
-                    low=self.action_space.low.copy(),
-                    high=self.action_space.high.copy(),
-                    dtype=np.float32,
-                ),
-                "adapter": spaces.Box(
-                    low=np.asarray(
-                        (-1.0, -1.0, 0.0, 0.0, 0.0, -1.0),
-                        dtype=np.float32,
-                    ),
-                    high=np.asarray(
-                        (1.0, 1.0, 1.0, 1.0, 1.0, 1.0),
-                        dtype=np.float32,
-                    ),
-                    dtype=np.float32,
-                ),
-            }
-        )
+                dtype=np.float32,
+            ),
+        }
+        if self.config.diagnostic_goal_observation:
+            observation_spaces["diagnostic_goal"] = spaces.Box(
+                -1.0,
+                1.0,
+                shape=(4,),
+                dtype=np.float32,
+            )
+        self.observation_space = spaces.Dict(observation_spaces)
 
         self._closed = False
         self._has_reset = False
@@ -369,7 +518,28 @@ class ParkingEnv(gym.Env[dict[str, FloatArray], FloatArray]):
                 raise ValueError("options['scenario_seed'] must be in [0, 2**32)")
         self._generator = Generator(self._world, seed=scenario_seed)
         try:
-            self._scenario = self._generator.generate_scenario(self._ego)
+            self._scenario = self._generator.generate_scenario(
+                self._ego,
+                gap_extra_length_m=self.config.gap_extra_length_m,
+            )
+            if (
+                self.config.approach_distance_min_m is not None
+                and self.config.approach_distance_max_m is not None
+            ):
+                approach_distance = float(
+                    self.np_random.uniform(
+                        self.config.approach_distance_min_m,
+                        self.config.approach_distance_max_m,
+                    )
+                )
+                spawn_y = select_approach_y(
+                    gap_center_y=self._scenario.gap_center.y,
+                    street_start_y=self._initial_transform.location.y,
+                    approach_distance_m=approach_distance,
+                )
+                self._stop_and_place_ego(
+                    self._lane_transform(self._world, spawn_y)
+                )
             self._collision = _CollisionMonitor(self._ego)
             self._lidar = EgoLidar(self._ego)
             self._ego.apply_control(self._adapter.emergency_stop().as_carla())
@@ -457,10 +627,33 @@ class ParkingEnv(gym.Env[dict[str, FloatArray], FloatArray]):
         )
         observation = self._observation(snapshot, scan)
 
-        current_potential = 0.0 if terminated else self._potential()
+        if terminated:
+            current_potential = 0.0
+            current_pose_cost = 0.0
+            current_idle_brake_cost = 0.0
+        else:
+            distance_m, yaw_error_degrees = self._goal_pose_error()
+            current_potential = parking_potential(
+                distance_m=distance_m,
+                yaw_error_degrees=yaw_error_degrees,
+                config=self.config,
+            )
+            current_pose_cost = pose_penalty(
+                distance_m=distance_m,
+                yaw_error_degrees=yaw_error_degrees,
+                config=self.config,
+            )
+            current_idle_brake_cost = standstill_brake_penalty(
+                requested_brake=requested.brake,
+                speed_mps=self._speed_mps(),
+                inside_goal=self._footprint_inside_gap(),
+                config=self.config,
+            )
         reward, reward_components, self._previous_potential = compute_step_reward(
             previous_potential=self._previous_potential,
             current_potential=current_potential,
+            pose_cost=current_pose_cost,
+            idle_brake_cost=current_idle_brake_cost,
             terminated=terminated,
             success=success,
             collision=collision,
@@ -489,6 +682,11 @@ class ParkingEnv(gym.Env[dict[str, FloatArray], FloatArray]):
             "carla_server_version": self._server_version,
             "map": self._world.get_map().name,
             "no_rendering_mode": self._no_rendering_mode,
+            "experiment_mode": (
+                "diagnostic_goal"
+                if self.config.diagnostic_goal_observation
+                else "sensor_only"
+            ),
         }
 
     def close(self) -> None:
@@ -616,11 +814,40 @@ class ParkingEnv(gym.Env[dict[str, FloatArray], FloatArray]):
             "last_action": self._last_action.copy(),
             "adapter": self._adapter.snapshot.as_observation(),
         }
+        if self.config.diagnostic_goal_observation:
+            observation["diagnostic_goal"] = self._diagnostic_goal_observation(
+                transform
+            )
         if not self.observation_space.contains(observation):
             raise RuntimeError("CARLA produced an invalid parking observation")
         return observation
 
-    def _parking_condition(self) -> bool:
+    def _diagnostic_goal_observation(
+        self,
+        transform: carla.Transform,
+    ) -> FloatArray:
+        if self._scenario is None:
+            raise RuntimeError("Cannot build diagnostic goal without a scenario")
+        forward = transform.get_forward_vector()
+        right = transform.get_right_vector()
+        dx = self._scenario.gap_center.x - transform.location.x
+        dy = self._scenario.gap_center.y - transform.location.y
+        rel_forward = (dx * forward.x + dy * forward.y) / self.config.diagnostic_goal_scale_m
+        rel_right = (dx * right.x + dy * right.y) / self.config.diagnostic_goal_scale_m
+        yaw_error_rad = math.radians(
+            self._wrapped_degrees(transform.rotation.yaw - 90.0)
+        )
+        return np.asarray(
+            (
+                np.clip(rel_forward, -1.0, 1.0),
+                np.clip(rel_right, -1.0, 1.0),
+                math.sin(yaw_error_rad),
+                math.cos(yaw_error_rad),
+            ),
+            dtype=np.float32,
+        )
+
+    def _parking_box_bounds(self) -> tuple[float, float, float, float]:
         if self._scenario is None:
             raise RuntimeError("Cannot evaluate parking without a scenario")
         margin = self.config.parking_margin_m
@@ -629,13 +856,20 @@ class ParkingEnv(gym.Env[dict[str, FloatArray], FloatArray]):
         half_gap = self._scenario.gap_length / 2.0
         y_min = self._scenario.gap_center.y - half_gap + margin
         y_max = self._scenario.gap_center.y + half_gap - margin
+        return x_min, x_max, y_min, y_max
+
+    def _footprint_inside_gap(self) -> bool:
+        x_min, x_max, y_min, y_max = self._parking_box_bounds()
         vertices = self._ego.bounding_box.get_world_vertices(
             self._ego.get_transform()
         )
-        footprint_inside = all(
+        return all(
             x_min <= vertex.x <= x_max and y_min <= vertex.y <= y_max
             for vertex in vertices
         )
+
+    def _parking_condition(self) -> bool:
+        footprint_inside = self._footprint_inside_gap()
         yaw_error = abs(self._wrapped_degrees(
             self._ego.get_transform().rotation.yaw - 90.0
         ))
@@ -645,15 +879,22 @@ class ParkingEnv(gym.Env[dict[str, FloatArray], FloatArray]):
             and self._speed_mps() <= self.config.success_speed_mps
         )
 
-    def _potential(self) -> float:
-        if self._scenario is None:
-            raise RuntimeError("Cannot calculate reward without a scenario")
+    def _goal_pose_error(self) -> tuple[float, float]:
+        x_min, x_max, y_min, y_max = self._parking_box_bounds()
         transform = self._ego.get_transform()
-        distance = math.hypot(
-            transform.location.x - self._scenario.gap_center.x,
-            transform.location.y - self._scenario.gap_center.y,
+        vertices = self._ego.bounding_box.get_world_vertices(transform)
+        distance = box_overshoot_distance(
+            points_xy=((vertex.x, vertex.y) for vertex in vertices),
+            x_min=x_min,
+            x_max=x_max,
+            y_min=y_min,
+            y_max=y_max,
         )
         yaw_error = abs(self._wrapped_degrees(transform.rotation.yaw - 90.0))
+        return distance, yaw_error
+
+    def _potential(self) -> float:
+        distance, yaw_error = self._goal_pose_error()
         return parking_potential(
             distance_m=distance,
             yaw_error_degrees=yaw_error,
@@ -662,16 +903,17 @@ class ParkingEnv(gym.Env[dict[str, FloatArray], FloatArray]):
 
     def _speed_mps(self) -> float:
         velocity = self._ego.get_velocity()
-        return math.sqrt(
-            velocity.x**2 + velocity.y**2 + velocity.z**2
-        )
+        return math.hypot(velocity.x, velocity.y)
 
-    def _stop_and_place_ego(self) -> None:
+    def _stop_and_place_ego(
+        self,
+        transform: carla.Transform | None = None,
+    ) -> None:
         self._ego.apply_control(self._adapter.emergency_stop().as_carla())
         # Reset-only state clearing; policy actions never impose a target velocity.
         self._ego.set_target_velocity(carla.Vector3D())
         self._ego.set_target_angular_velocity(carla.Vector3D())
-        self._ego.set_transform(self._initial_transform)
+        self._ego.set_transform(transform or self._initial_transform)
 
     def _snapshot_for(self, frame: int) -> carla.WorldSnapshot:
         snapshot = self._world.get_snapshot()
@@ -704,22 +946,27 @@ class ParkingEnv(gym.Env[dict[str, FloatArray], FloatArray]):
         return (angle + 180.0) % 360.0 - 180.0
 
     @staticmethod
+    def _lane_transform(world: carla.World, y: float) -> carla.Transform:
+        waypoint = world.get_map().get_waypoint(
+            carla.Location(190.0, y, 0.0),
+            lane_type=carla.LaneType.Driving,
+        )
+        if waypoint is None:
+            raise RuntimeError(f"No driving lane at the parking approach y={y:.2f}")
+        location = waypoint.transform.location
+        return carla.Transform(
+            carla.Location(location.x, location.y, location.z + 0.3),
+            waypoint.transform.rotation,
+        )
+
+    @classmethod
     def _spawn_ego(
+        cls,
         world: carla.World,
     ) -> tuple[carla.Vehicle, carla.Transform]:
         blueprint = world.get_blueprint_library().find("vehicle.tesla.model3")
         blueprint.set_attribute("role_name", "hero")
-        waypoint = world.get_map().get_waypoint(
-            carla.Location(190.0, -102.0, 0.0),
-            lane_type=carla.LaneType.Driving,
-        )
-        if waypoint is None:
-            raise RuntimeError("No driving lane at the ego start position")
-        location = waypoint.transform.location
-        transform = carla.Transform(
-            carla.Location(location.x, location.y, location.z + 0.3),
-            waypoint.transform.rotation,
-        )
+        transform = cls._lane_transform(world, -102.0)
         actor = world.try_spawn_actor(blueprint, transform)
         if actor is None:
             raise RuntimeError("Could not spawn ego at the parking approach")
