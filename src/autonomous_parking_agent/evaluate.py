@@ -47,6 +47,24 @@ def main() -> None:
         help="Extra gap length beyond ego length in meters (default: 2.0)",
     )
     parser.add_argument(
+        "--parking-margin",
+        type=float,
+        default=0.15,
+        help="Required inward margin inside the parking rectangle in meters (default: 0.15)",
+    )
+    parser.add_argument(
+        "--success-angle",
+        type=float,
+        default=5.0,
+        help="Maximum heading error in degrees for parking success (default: 5.0)",
+    )
+    parser.add_argument(
+        "--success-hold",
+        type=float,
+        default=1.0,
+        help="Seconds ego must stay stopped inside the parking box for success (default: 1.0)",
+    )
+    parser.add_argument(
         "--episode-seconds",
         type=float,
         default=120.0,
@@ -66,6 +84,9 @@ def main() -> None:
     try:
         config = ParkingEnvConfig(
             episode_seconds=args.episode_seconds,
+            parking_margin_m=args.parking_margin,
+            success_angle_degrees=args.success_angle,
+            success_hold_seconds=args.success_hold,
             gap_extra_length_m=args.gap_extra,
             approach_distance_min_m=args.approach_min,
             approach_distance_max_m=args.approach_max,

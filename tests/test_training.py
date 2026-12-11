@@ -9,7 +9,7 @@ from stable_baselines3.common.callbacks import CallbackList
 
 from autonomous_parking_agent.control import ControlConfig
 from autonomous_parking_agent.train import _build_callbacks, _build_parser
-from autonomous_parking_agent.training import build_sac
+from autonomous_parking_agent.training import build_sac, warmup_replay_buffer
 from test_models import observation_space
 
 
@@ -47,6 +47,11 @@ class TrainingTests(unittest.TestCase):
         self.assertFalse(defaults.render)
         self.assertFalse(defaults.diagnostic_goal_obs)
         self.assertAlmostEqual(defaults.gap_extra, 2.0)
+        self.assertAlmostEqual(defaults.parking_margin, 0.15)
+        self.assertAlmostEqual(defaults.success_angle, 5.0)
+        self.assertAlmostEqual(defaults.success_hold, 1.0)
+        self.assertEqual(defaults.gradient_steps, 1)
+        self.assertEqual(defaults.resume_warmup_steps, 3_000)
         self.assertIsNone(defaults.approach_min)
         self.assertIsNone(defaults.approach_max)
         self.assertAlmostEqual(defaults.episode_seconds, 120.0)
@@ -57,6 +62,14 @@ class TrainingTests(unittest.TestCase):
                 "--diagnostic-goal-obs",
                 "--gap-extra",
                 "8",
+                "--parking-margin",
+                "0.0",
+                "--success-angle",
+                "10",
+                "--success-hold",
+                "0.5",
+                "--gradient-steps",
+                "2",
                 "--approach-min",
                 "3",
                 "--approach-max",
@@ -68,6 +81,10 @@ class TrainingTests(unittest.TestCase):
         self.assertTrue(custom.render)
         self.assertTrue(custom.diagnostic_goal_obs)
         self.assertAlmostEqual(custom.gap_extra, 8.0)
+        self.assertAlmostEqual(custom.parking_margin, 0.0)
+        self.assertAlmostEqual(custom.success_angle, 10.0)
+        self.assertAlmostEqual(custom.success_hold, 0.5)
+        self.assertEqual(custom.gradient_steps, 2)
         self.assertAlmostEqual(custom.approach_min, 3.0)
         self.assertAlmostEqual(custom.approach_max, 12.0)
         self.assertAlmostEqual(custom.episode_seconds, 40.0)
@@ -100,7 +117,27 @@ class TrainingTests(unittest.TestCase):
 
         self.assertGreater(float(action[0]), 0.0)
         self.assertLess(float(action[1]), ControlConfig().brake_deadzone)
-        self.assertAlmostEqual(float(model.target_entropy), -1.0)
+        self.assertAlmostEqual(float(model.target_entropy), -3.0)
+
+    def test_warmup_replay_buffer_collects_scaled_policy_transitions(self) -> None:
+        env = _NumericParkingEnv()
+        model = build_sac(
+            env,
+            seed=7,
+            device="cpu",
+            buffer_size=32,
+            learning_starts=0,
+            batch_size=4,
+        )
+
+        collected = warmup_replay_buffer(model, 6)
+
+        self.assertEqual(collected, 6)
+        self.assertEqual(model.replay_buffer.size(), 6)
+        stored_actions = model.replay_buffer.actions[:6, 0]
+        self.assertTrue(np.all(stored_actions >= -1.0))
+        self.assertTrue(np.all(stored_actions <= 1.0))
+        model.learn(total_timesteps=2, reset_num_timesteps=False)
 
     def test_sac_collects_and_updates_on_numeric_observations(self) -> None:
         env = _NumericParkingEnv()

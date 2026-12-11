@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+from copy import deepcopy
 from dataclasses import asdict
 from datetime import datetime
 import json
@@ -26,7 +27,7 @@ THROTTLE_ACTION_INDEX = 0
 BRAKE_ACTION_INDEX = 1
 INITIAL_THROTTLE_LOGIT_BIAS = 0.3
 INITIAL_BRAKE_LOGIT_BIAS = -1.5
-SAC_TARGET_ENTROPY = -1.0
+SAC_TARGET_ENTROPY = -3.0
 
 
 def build_sac(
@@ -37,7 +38,8 @@ def build_sac(
     buffer_size: int,
     learning_starts: int,
     batch_size: int,
-    gamma: float = 0.9967,
+    gradient_steps: int = 1,
+    gamma: float = 0.99,
 ) -> SAC:
     """Build the project's reproducible baseline SAC configuration."""
     model = SAC(
@@ -50,7 +52,7 @@ def build_sac(
         tau=0.005,
         gamma=gamma,
         train_freq=(1, "step"),
-        gradient_steps=1,
+        gradient_steps=gradient_steps,
         ent_coef="auto",
         target_entropy=SAC_TARGET_ENTROPY,
         policy_kwargs={
@@ -75,6 +77,52 @@ def build_sac(
             mu_layer.bias[THROTTLE_ACTION_INDEX] = INITIAL_THROTTLE_LOGIT_BIAS
             mu_layer.bias[BRAKE_ACTION_INDEX] = INITIAL_BRAKE_LOGIT_BIAS
     return model
+
+
+def warmup_replay_buffer(model: SAC, steps: int) -> int:
+    """Populate an empty replay buffer with policy rollouts before resuming.
+
+    When resuming from a checkpoint without a replay buffer (for example after
+    updating reward shaping or curriculum parameters), running gradient updates
+    on a handful of transitions rapidly corrupts the critic. Collecting initial
+    trajectories with the loaded policy avoids both stale-reward poisoning and
+    tiny-buffer overfitting.
+    """
+    if steps < 0:
+        raise ValueError("steps must be non-negative")
+    if steps == 0:
+        return 0
+    vec_env = model.get_env()
+    if vec_env is None or model.replay_buffer is None:
+        raise RuntimeError(
+            "SAC model requires an attached environment and replay buffer"
+        )
+    obs = vec_env.reset()
+    collected = 0
+    while collected < steps:
+        actions, _ = model.predict(obs, deterministic=False)
+        next_obs, rewards, dones, infos = vec_env.step(actions)
+        stored_next_obs = deepcopy(next_obs)
+        for index, done in enumerate(dones):
+            terminal_obs = infos[index].get("terminal_observation")
+            if done and terminal_obs is not None:
+                if isinstance(stored_next_obs, dict):
+                    for key in stored_next_obs:
+                        stored_next_obs[key][index] = terminal_obs[key]
+                else:
+                    stored_next_obs[index] = terminal_obs
+        scaled_actions = model.policy.scale_action(actions)
+        model.replay_buffer.add(
+            obs,
+            stored_next_obs,
+            scaled_actions,
+            rewards,
+            dones,
+            infos,
+        )
+        obs = next_obs
+        collected += vec_env.num_envs
+    return collected
 
 
 class ParkingMetricsCallback(BaseCallback):

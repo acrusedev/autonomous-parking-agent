@@ -52,18 +52,20 @@ class ParkingEnvConfig:
     success_speed_mps: float = 0.1
     success_hold_seconds: float = 1.0
     time_penalty: float = -0.01
+    hold_step_reward: float = 0.5
     success_reward: float = 100.0
     collision_penalty: float = -100.0
-    shaping_gamma: float = 0.9967
+    shaping_gamma: float = 0.99
     potential_distance_scale_m: float = 250.0
-    potential_distance_weight: float = 15.0
-    potential_near_weight: float = 10.0
-    potential_near_scale_m: float = 2.0
-    pose_distance_weight: float = 0.22
-    pose_distance_scale_m: float = 4.0
-    pose_yaw_weight: float = 0.08
-    pose_yaw_scale_m: float = 1.5
+    potential_distance_weight: float = 8.0
+    potential_near_weight: float = 8.0
+    potential_near_scale_m: float = 1.5
+    pose_distance_weight: float = 0.28
+    pose_distance_scale_m: float = 1.5
+    pose_yaw_weight: float = 0.10
+    pose_yaw_scale_m: float = 0.4
     pose_yaw_saturation_degrees: float = 45.0
+    standstill_penalty: float = 0.03
     standstill_brake_penalty_weight: float = 0.05
     diagnostic_goal_observation: bool = False
     diagnostic_goal_scale_m: float = 20.0
@@ -82,6 +84,7 @@ class ParkingEnvConfig:
             self.success_speed_mps,
             self.success_hold_seconds,
             self.time_penalty,
+            self.hold_step_reward,
             self.success_reward,
             self.collision_penalty,
             self.shaping_gamma,
@@ -94,6 +97,7 @@ class ParkingEnvConfig:
             self.pose_yaw_weight,
             self.pose_yaw_scale_m,
             self.pose_yaw_saturation_degrees,
+            self.standstill_penalty,
             self.standstill_brake_penalty_weight,
             self.diagnostic_goal_scale_m,
             self.gap_extra_length_m,
@@ -114,6 +118,8 @@ class ParkingEnvConfig:
             raise ValueError("success_angle_degrees must be in [0, 180]")
         if self.success_speed_mps < 0.0 or self.success_hold_seconds <= 0.0:
             raise ValueError("Success speed and hold time must be positive")
+        if self.hold_step_reward < 0.0:
+            raise ValueError("hold_step_reward must be non-negative")
         if not 0.0 <= self.shaping_gamma <= 1.0:
             raise ValueError("shaping_gamma must be in [0, 1]")
         if (
@@ -137,6 +143,8 @@ class ParkingEnvConfig:
             or self.pose_yaw_weight < 0.0
         ):
             raise ValueError("Pose cost weights must be non-negative")
+        if self.standstill_penalty < 0.0:
+            raise ValueError("standstill_penalty must be non-negative")
         if self.standstill_brake_penalty_weight < 0.0:
             raise ValueError("standstill_brake_penalty_weight must be non-negative")
         if self.diagnostic_goal_scale_m <= 0.0:
@@ -188,22 +196,22 @@ def box_overshoot_distance(
     y_min: float,
     y_max: float,
 ) -> float:
-    """Return mean Euclidean distance of points outside the parking rectangle.
+    """Return max Euclidean distance of points outside the parking rectangle.
 
     Equals ``0.0`` if and only if every point lies inside ``[x_min, x_max] x
-    [y_min, y_max]``, aligning dense shaping directly with full-footprint
-    containment instead of vehicle center distance alone.
+    [y_min, y_max]``, directly tracking the worst protruding corner so partial
+    bay entry does not dilute the reward gradient by half.
     """
-    total = 0.0
-    count = 0
+    worst = -1.0
     for x, y in points_xy:
         dx = x_min - x if x < x_min else (x - x_max if x > x_max else 0.0)
         dy = y_min - y if y < y_min else (y - y_max if y > y_max else 0.0)
-        total += math.hypot(dx, dy)
-        count += 1
-    if count == 0:
+        distance = math.hypot(dx, dy)
+        if distance > worst:
+            worst = distance
+    if worst < 0.0:
         raise ValueError("points_xy must not be empty")
-    return total / count
+    return worst
 
 
 def parking_potential(
@@ -269,15 +277,19 @@ def standstill_brake_penalty(
     inside_goal: bool,
     config: ParkingEnvConfig,
 ) -> float:
-    """Penalize holding the brake while stopped outside the parking rectangle.
+    """Penalize standing still outside the parking rectangle.
 
-    Provides a smooth non-zero gradient across ``brake in [0, 1]`` so SAC does
-    not get trapped on a flat zero-motion plateau when ``brake`` exceeds the
-    adapter deadzone. Returns ``0.0`` while moving or inside the parking box.
+    Combines a flat standstill cost (closing the adapter throttle/brake
+    deadzone loophole) with a smooth brake term across ``brake in [0, 1]`` so
+    SAC receives gradient both to release the brake and to resume moving.
+    Returns ``0.0`` while moving or inside the parking box.
     """
     if inside_goal or speed_mps >= config.success_speed_mps:
         return 0.0
-    return -config.standstill_brake_penalty_weight * max(0.0, requested_brake)
+    return -(
+        config.standstill_penalty
+        + config.standstill_brake_penalty_weight * max(0.0, requested_brake)
+    )
 
 
 def select_approach_y(
@@ -296,6 +308,7 @@ def compute_step_reward(
     current_potential: float,
     pose_cost: float = 0.0,
     idle_brake_cost: float = 0.0,
+    holding_goal: bool = False,
     terminated: bool,
     success: bool,
     collision: bool,
@@ -309,6 +322,11 @@ def compute_step_reward(
         "time": config.time_penalty,
         "pose": 0.0 if terminated else pose_cost,
         "idle_brake": 0.0 if terminated else idle_brake_cost,
+        "hold": (
+            config.hold_step_reward
+            if holding_goal and not terminated
+            else 0.0
+        ),
         "shaping": shaping,
         "success": config.success_reward if paid_success else 0.0,
         "collision": config.collision_penalty if collision else 0.0,
@@ -654,6 +672,7 @@ class ParkingEnv(gym.Env[dict[str, FloatArray], FloatArray]):
             current_potential=current_potential,
             pose_cost=current_pose_cost,
             idle_brake_cost=current_idle_brake_cost,
+            holding_goal=self._success_hold_seconds > 0.0,
             terminated=terminated,
             success=success,
             collision=collision,

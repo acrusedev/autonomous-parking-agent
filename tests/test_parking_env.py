@@ -75,6 +75,7 @@ class ParkingEnvConfigTests(unittest.TestCase):
             {"episode_seconds": 0.0},
             {"parking_margin_m": -0.1},
             {"success_angle_degrees": 181.0},
+            {"hold_step_reward": -0.1},
             {"shaping_gamma": 1.01},
             {"potential_distance_scale_m": 0.0},
             {"potential_distance_weight": -1.0},
@@ -85,6 +86,7 @@ class ParkingEnvConfigTests(unittest.TestCase):
             {"pose_yaw_weight": -0.1},
             {"pose_yaw_scale_m": 0.0},
             {"pose_yaw_saturation_degrees": 0.0},
+            {"standstill_penalty": -0.01},
             {"standstill_brake_penalty_weight": -0.01},
             {"diagnostic_goal_scale_m": 0.0},
             {"gap_extra_length_m": -0.5},
@@ -236,7 +238,7 @@ class ParkingRewardTests(unittest.TestCase):
         )
 
         self.assertEqual(inside, 0.0)
-        self.assertAlmostEqual(half_outside, 1.0)
+        self.assertAlmostEqual(half_outside, 2.0)
 
     def test_entry_curve_is_strictly_monotonic_from_road_to_aligned_bay(
         self,
@@ -306,9 +308,40 @@ class ParkingRewardTests(unittest.TestCase):
 
         self.assertLess(high_brake, mid_brake)
         self.assertLess(mid_brake, no_brake)
-        self.assertEqual(no_brake, 0.0)
+        self.assertAlmostEqual(no_brake, -self.config.standstill_penalty)
         self.assertEqual(moving_brake, 0.0)
         self.assertEqual(inside_gap_brake, 0.0)
+
+    def test_hold_reward_applies_only_while_holding_before_termination(self) -> None:
+        potential = parking_potential(
+            distance_m=0.0,
+            yaw_error_degrees=0.0,
+            config=self.config,
+        )
+        _, hold_components, _ = compute_step_reward(
+            previous_potential=potential,
+            current_potential=potential,
+            holding_goal=True,
+            terminated=False,
+            success=False,
+            collision=False,
+            config=self.config,
+        )
+        _, terminal_components, _ = compute_step_reward(
+            previous_potential=potential,
+            current_potential=0.0,
+            holding_goal=True,
+            terminated=True,
+            success=True,
+            collision=False,
+            config=self.config,
+        )
+
+        self.assertAlmostEqual(
+            hold_components["hold"],
+            self.config.hold_step_reward,
+        )
+        self.assertEqual(terminal_components["hold"], 0.0)
 
     def test_oscillation_and_passing_gap_are_penalized_and_worse_than_success(self) -> None:
         start_distance = 120.0

@@ -12,8 +12,10 @@ from stable_baselines3.common.monitor import Monitor
 from autonomous_parking_agent.parking_env import ParkingEnv, ParkingEnvConfig
 from autonomous_parking_agent.training import (
     ParkingMetricsCallback,
+    SAC_TARGET_ENTROPY,
     build_sac,
     new_run_directory,
+    warmup_replay_buffer,
     write_run_metadata,
 )
 
@@ -51,6 +53,24 @@ def _build_parser() -> argparse.ArgumentParser:
         help="Extra gap length beyond ego length in meters (default: 2.0; increase for wider curriculum stages)",
     )
     parser.add_argument(
+        "--parking-margin",
+        type=float,
+        default=0.15,
+        help="Required inward margin inside the parking rectangle in meters (default: 0.15)",
+    )
+    parser.add_argument(
+        "--success-angle",
+        type=float,
+        default=5.0,
+        help="Maximum heading error in degrees for parking success (default: 5.0)",
+    )
+    parser.add_argument(
+        "--success-hold",
+        type=float,
+        default=1.0,
+        help="Seconds ego must stay stopped inside the parking box for success (default: 1.0)",
+    )
+    parser.add_argument(
         "--episode-seconds",
         type=float,
         default=120.0,
@@ -64,6 +84,12 @@ def _build_parser() -> argparse.ArgumentParser:
     parser.add_argument("--buffer-size", type=int, default=50_000)
     parser.add_argument("--learning-starts", type=int, default=5_000)
     parser.add_argument("--batch-size", type=int, default=128)
+    parser.add_argument(
+        "--gradient-steps",
+        type=int,
+        default=1,
+        help="SAC gradient updates per environment step (default: 1)",
+    )
     parser.add_argument("--checkpoint-freq", type=int, default=10_000)
     parser.add_argument(
         "--resume",
@@ -74,6 +100,12 @@ def _build_parser() -> argparse.ArgumentParser:
         "--replay-buffer",
         type=Path,
         help="Optional .pkl replay buffer used together with --resume",
+    )
+    parser.add_argument(
+        "--resume-warmup-steps",
+        type=int,
+        default=3_000,
+        help="Policy rollout steps to populate a fresh buffer when using --resume without --replay-buffer (default: 3000)",
     )
     return parser
 
@@ -87,6 +119,9 @@ def main() -> None:
     run_directory = new_run_directory(args.run_root, args.seed, prefix=run_prefix)
     config = ParkingEnvConfig(
         episode_seconds=args.episode_seconds,
+        parking_margin_m=args.parking_margin,
+        success_angle_degrees=args.success_angle,
+        success_hold_seconds=args.success_hold,
         gap_extra_length_m=args.gap_extra,
         approach_distance_min_m=args.approach_min,
         approach_distance_max_m=args.approach_max,
@@ -122,6 +157,7 @@ def main() -> None:
                 buffer_size=args.buffer_size,
                 learning_starts=args.learning_starts,
                 batch_size=args.batch_size,
+                gradient_steps=args.gradient_steps,
                 gamma=config.shaping_gamma,
             )
             reset_num_timesteps = True
@@ -131,8 +167,17 @@ def main() -> None:
                 env=monitored_env,
                 device=args.device,
             )
+            model.gradient_steps = args.gradient_steps
+            model.target_entropy = SAC_TARGET_ENTROPY
             if args.replay_buffer is not None:
                 model.load_replay_buffer(args.replay_buffer)
+            elif args.resume_warmup_steps > 0:
+                print(
+                    f"Warming up fresh replay buffer with {args.resume_warmup_steps} policy steps...",
+                    flush=True,
+                )
+                warmup_replay_buffer(model, args.resume_warmup_steps)
+                print("Replay buffer warmup complete; starting SAC updates.", flush=True)
             reset_num_timesteps = False
 
         callbacks = _build_callbacks(
@@ -192,6 +237,7 @@ def _validate_arguments(
         "--timesteps": args.timesteps,
         "--buffer-size": args.buffer_size,
         "--batch-size": args.batch_size,
+        "--gradient-steps": args.gradient_steps,
         "--checkpoint-freq": args.checkpoint_freq,
     }
     for name, value in positive.items():
@@ -199,6 +245,8 @@ def _validate_arguments(
             parser.error(f"{name} must be positive")
     if args.learning_starts < 0:
         parser.error("--learning-starts must be non-negative")
+    if args.resume_warmup_steps < 0:
+        parser.error("--resume-warmup-steps must be non-negative")
     if args.learning_starts >= args.buffer_size:
         parser.error("--learning-starts must be smaller than --buffer-size")
     if args.replay_buffer is not None and args.resume is None:
@@ -206,6 +254,9 @@ def _validate_arguments(
     try:
         ParkingEnvConfig(
             episode_seconds=args.episode_seconds,
+            parking_margin_m=args.parking_margin,
+            success_angle_degrees=args.success_angle,
+            success_hold_seconds=args.success_hold,
             gap_extra_length_m=args.gap_extra,
             approach_distance_min_m=args.approach_min,
             approach_distance_max_m=args.approach_max,
