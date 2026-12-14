@@ -17,22 +17,34 @@ class Map:
     This class is responsible for generating environment for training.
     This class clears and fills the scene with necessary content before each Epoch.
     """
-    # CARLA allows to generate map only with content we require
-    LAYERS_TO_BE_INCLUDED_IN_GENERATION_PROCESS = carla.MapLayer(
+    # CARLA allows to generate map only with content we require.
+    BASE_LAYERS = carla.MapLayer(
         carla.MapLayer.Ground
         | carla.MapLayer.Foliage
         | carla.MapLayer.StreetLights
-        # | carla.MapLayer.Buildings
-        # | carla.MapLayer.Decals
-        # | carla.MapLayer.Props
-        # | carla.MapLayer.Particles
-        # | carla.MapLayer.Walls
-        # carla.MapLayer.ParkedVehicles
     )
+    # Optional street-side structure groups toggled independently at episode
+    # reset for richer background domain randomization (8 combinations).
+    # ParkedVehicles stays excluded because Generator owns all obstacle vehicles.
+    WALLS_LAYER = carla.MapLayer(carla.MapLayer.Walls)
+    BUILDINGS_LAYER = carla.MapLayer(carla.MapLayer.Buildings)
+    PROPS_LAYER = carla.MapLayer(
+        carla.MapLayer.Props
+        | carla.MapLayer.Decals
+        | carla.MapLayer.Particles
+    )
+    BACKGROUND_STRUCTURE_LAYERS = carla.MapLayer(
+        WALLS_LAYER | BUILDINGS_LAYER | PROPS_LAYER
+    )
+    LAYERS_TO_BE_INCLUDED_IN_GENERATION_PROCESS = BASE_LAYERS
 
-    def __init__(self):
-        pass
+    def __init__(self, map_name: str = "Town05_Opt"):
+        self._map_name = map_name
 
     @property
     def map_name(self) -> str:
-        return "Town05_Opt"
+        return self._map_name
+
+    @property
+    def supports_map_layers(self) -> bool:
+        return self._map_name.endswith("_Opt")

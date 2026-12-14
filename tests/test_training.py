@@ -1,15 +1,22 @@
 """Smoke-test the SAC configuration without CARLA."""
 
 from pathlib import Path
+import tempfile
 import unittest
 
 import gymnasium as gym
 import numpy as np
 from stable_baselines3.common.callbacks import CallbackList
+from stable_baselines3.common.monitor import Monitor
 
 from autonomous_parking_agent.control import ControlConfig
-from autonomous_parking_agent.train import _build_callbacks, _build_parser
+from autonomous_parking_agent.train import (
+    MONITOR_INFO_KEYWORDS,
+    _build_callbacks,
+    _build_parser,
+)
 from autonomous_parking_agent.training import build_sac, warmup_replay_buffer
+from autonomous_parking_agent.world_generator import resolve_lanes, resolve_train_lanes
 from test_models import observation_space
 
 
@@ -35,7 +42,13 @@ class _NumericParkingEnv(gym.Env):
             0.0,
             self._steps >= 4,
             False,
-            {},
+            {
+                "success": self._steps >= 4,
+                "collision": False,
+                "lane": "town05_east_south",
+                "background": "walls+props",
+                "scenario_seed": 12345,
+            },
         )
 
 
@@ -47,6 +60,13 @@ class TrainingTests(unittest.TestCase):
         self.assertFalse(defaults.render)
         self.assertFalse(defaults.diagnostic_goal_obs)
         self.assertAlmostEqual(defaults.gap_extra, 2.0)
+        self.assertEqual(defaults.map, "Town05_Opt")
+        self.assertIsNone(defaults.lanes)
+        self.assertEqual(defaults.background, "random")
+        self.assertAlmostEqual(defaults.obstacle_lateral_jitter, 0.0)
+        self.assertAlmostEqual(defaults.obstacle_yaw_jitter, 0.0)
+        self.assertAlmostEqual(defaults.ego_lateral_jitter, 0.0)
+        self.assertAlmostEqual(defaults.ego_yaw_jitter, 0.0)
         self.assertAlmostEqual(defaults.parking_margin, 0.15)
         self.assertAlmostEqual(defaults.success_angle, 5.0)
         self.assertAlmostEqual(defaults.success_hold, 1.0)
@@ -62,6 +82,20 @@ class TrainingTests(unittest.TestCase):
                 "--diagnostic-goal-obs",
                 "--gap-extra",
                 "8",
+                "--map",
+                "Town05_Opt",
+                "--lanes",
+                "town05_east_main",
+                "--background",
+                "open",
+                "--obstacle-lateral-jitter",
+                "0.15",
+                "--obstacle-yaw-jitter",
+                "3.0",
+                "--ego-lateral-jitter",
+                "0.3",
+                "--ego-yaw-jitter",
+                "4.0",
                 "--parking-margin",
                 "0.0",
                 "--success-angle",
@@ -81,6 +115,13 @@ class TrainingTests(unittest.TestCase):
         self.assertTrue(custom.render)
         self.assertTrue(custom.diagnostic_goal_obs)
         self.assertAlmostEqual(custom.gap_extra, 8.0)
+        self.assertEqual(custom.map, "Town05_Opt")
+        self.assertEqual(custom.lanes, "town05_east_main")
+        self.assertEqual(custom.background, "open")
+        self.assertAlmostEqual(custom.obstacle_lateral_jitter, 0.15)
+        self.assertAlmostEqual(custom.obstacle_yaw_jitter, 3.0)
+        self.assertAlmostEqual(custom.ego_lateral_jitter, 0.3)
+        self.assertAlmostEqual(custom.ego_yaw_jitter, 4.0)
         self.assertAlmostEqual(custom.parking_margin, 0.0)
         self.assertAlmostEqual(custom.success_angle, 10.0)
         self.assertAlmostEqual(custom.success_hold, 0.5)
@@ -155,6 +196,38 @@ class TrainingTests(unittest.TestCase):
 
         self.assertEqual(action.shape, (3,))
         self.assertTrue(env.action_space.contains(action))
+
+    def test_monitor_logs_lane_background_and_scenario_seed(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            csv_path = Path(tmp) / "monitor.csv"
+            env = Monitor(
+                _NumericParkingEnv(),
+                filename=str(csv_path),
+                info_keywords=MONITOR_INFO_KEYWORDS,
+            )
+            env.reset()
+            for _ in range(4):
+                _, _, terminated, _, _ = env.step(np.zeros(3, dtype=np.float32))
+            self.assertTrue(terminated)
+            env.close()
+
+            lines = csv_path.read_text(encoding="utf-8").splitlines()
+            self.assertIn("lane,background,scenario_seed", lines[1])
+            self.assertIn("town05_east_south,walls+props,12345", lines[2])
+
+    def test_default_train_lanes_never_leak_town05_validation(self) -> None:
+        parser = _build_parser()
+        defaults = parser.parse_args([])
+        selected = resolve_train_lanes(
+            map_name=defaults.map,
+            lane_names=defaults.lanes,
+        )
+        validation = resolve_lanes(map_name="Town05_Opt", lane_names="town05_val")
+        self.assertTrue(set(selected).isdisjoint(set(validation)))
+        self.assertEqual(
+            selected,
+            resolve_lanes(map_name="Town05_Opt", lane_names="town05_train"),
+        )
 
 
 if __name__ == "__main__":

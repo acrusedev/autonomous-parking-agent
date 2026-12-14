@@ -11,7 +11,12 @@ from typing import Any
 import numpy as np
 from stable_baselines3 import SAC
 
-from autonomous_parking_agent.parking_env import ParkingEnv, ParkingEnvConfig
+from autonomous_parking_agent.parking_env import (
+    BACKGROUND_MODES,
+    ParkingEnv,
+    ParkingEnvConfig,
+)
+from autonomous_parking_agent.world_generator import resolve_lanes
 
 
 def main() -> None:
@@ -47,6 +52,46 @@ def main() -> None:
         help="Extra gap length beyond ego length in meters (default: 2.0)",
     )
     parser.add_argument(
+        "--map",
+        default="Town05_Opt",
+        help="CARLA map name to load (default: Town05_Opt)",
+    )
+    parser.add_argument(
+        "--lanes",
+        default=None,
+        help="Comma-separated parking lane names for --map, or 'all' (default: all registered lanes for --map)",
+    )
+    parser.add_argument(
+        "--background",
+        choices=BACKGROUND_MODES,
+        default="random",
+        help="Street-side background layers per episode: random, walls, or open (default: random)",
+    )
+    parser.add_argument(
+        "--obstacle-lateral-jitter",
+        type=float,
+        default=0.0,
+        help="Max lateral jitter (meters) applied to parked obstacle vehicles (default: 0.0)",
+    )
+    parser.add_argument(
+        "--obstacle-yaw-jitter",
+        type=float,
+        default=0.0,
+        help="Max yaw jitter (degrees) applied to parked obstacle vehicles (default: 0.0)",
+    )
+    parser.add_argument(
+        "--ego-lateral-jitter",
+        type=float,
+        default=0.0,
+        help="Max lateral spawn jitter (meters) for ego (default: 0.0)",
+    )
+    parser.add_argument(
+        "--ego-yaw-jitter",
+        type=float,
+        default=0.0,
+        help="Max yaw spawn jitter (degrees) for ego (default: 0.0)",
+    )
+    parser.add_argument(
         "--parking-margin",
         type=float,
         default=0.15,
@@ -75,19 +120,32 @@ def main() -> None:
         action="store_true",
         help="DIAGNOSTIC ONLY: evaluate a model trained with --diagnostic-goal-obs",
     )
-    parser.add_argument("--follow", action="store_true")
+    parser.add_argument(
+        "--follow",
+        action=argparse.BooleanOptionalAction,
+        default=None,
+        help="Follow ego with the CARLA spectator camera (default: enabled when --render is on)",
+    )
     parser.add_argument("--lidar-preview", action="store_true")
     parser.add_argument("--output", type=Path)
     args = parser.parse_args()
     if args.episodes <= 0:
         parser.error("--episodes must be positive")
     try:
+        lanes = resolve_lanes(map_name=args.map, lane_names=args.lanes)
         config = ParkingEnvConfig(
             episode_seconds=args.episode_seconds,
             parking_margin_m=args.parking_margin,
             success_angle_degrees=args.success_angle,
             success_hold_seconds=args.success_hold,
             gap_extra_length_m=args.gap_extra,
+            map_name=args.map,
+            lanes=lanes,
+            background_mode=args.background,
+            obstacle_lateral_jitter_m=args.obstacle_lateral_jitter,
+            obstacle_yaw_jitter_degrees=args.obstacle_yaw_jitter,
+            ego_lateral_jitter_m=args.ego_lateral_jitter,
+            ego_yaw_jitter_degrees=args.ego_yaw_jitter,
             approach_distance_min_m=args.approach_min,
             approach_distance_max_m=args.approach_max,
             diagnostic_goal_observation=args.diagnostic_goal_obs,
@@ -99,6 +157,7 @@ def main() -> None:
         args.model.parent
         / f"evaluation-{datetime.now().strftime('%Y%m%d-%H%M%S')}.json"
     )
+    follow = args.render if args.follow is None else args.follow
     env: ParkingEnv | None = None
     records: list[dict[str, Any]] = []
     try:
@@ -114,7 +173,7 @@ def main() -> None:
             observation, reset_info = env.reset(seed=requested_seed)
             if args.lidar_preview and episode == 0:
                 env.enable_lidar_preview()
-            if args.follow:
+            if follow:
                 env.update_spectator()
             total_reward = 0.0
             for step in range(env.config.max_episode_steps):
@@ -123,7 +182,7 @@ def main() -> None:
                     np.asarray(action, dtype=np.float32)
                 )
                 total_reward += reward
-                if args.follow:
+                if follow:
                     env.update_spectator()
                 if args.lidar_preview and not env.update_lidar_preview():
                     raise KeyboardInterrupt
@@ -135,19 +194,45 @@ def main() -> None:
                         if info["collision"]
                         else "time_limit"
                     )
+                    diagnostics = (
+                        env.parking_diagnostics()
+                        if outcome == "time_limit"
+                        else None
+                    )
                     record = {
                         "episode": episode,
                         "requested_seed": requested_seed,
                         "scenario_seed": reset_info["scenario_seed"],
+                        "lane": reset_info["lane"],
+                        "background": reset_info["background"],
                         "outcome": outcome,
                         "steps": step + 1,
                         "return": total_reward,
                     }
+                    if diagnostics is not None:
+                        record["diagnostics"] = diagnostics
                     records.append(record)
+                    diag_suffix = ""
+                    if diagnostics is not None:
+                        over_l = max(
+                            diagnostics["overshoot_l_left_m"],
+                            diagnostics["overshoot_l_right_m"],
+                        )
+                        over_s = max(
+                            diagnostics["overshoot_s_back_m"],
+                            diagnostics["overshoot_s_front_m"],
+                        )
+                        diag_suffix = (
+                            f" (over_l={over_l:.2f}m over_s={over_s:.2f}m "
+                            f"yaw={diagnostics['yaw_error_degrees']:.1f}deg "
+                            f"spd={diagnostics['speed_mps']:.2f}m/s)"
+                        )
                     print(
                         f"episode={episode + 1}/{args.episodes} "
+                        f"lane={reset_info['lane']} "
+                        f"bg={reset_info['background']} "
                         f"outcome={outcome} steps={step + 1} "
-                        f"return={total_reward:+.3f}",
+                        f"return={total_reward:+.3f}{diag_suffix}",
                         flush=True,
                     )
                     break
@@ -178,7 +263,7 @@ def main() -> None:
     print(f"Evaluation results: {output.resolve()}", flush=True)
 
 
-def _summarize(records: list[dict[str, Any]]) -> dict[str, Any]:
+def _summarize_group(records: list[dict[str, Any]]) -> dict[str, Any]:
     count = len(records)
     outcomes = {
         name: sum(record["outcome"] == name for record in records)
@@ -195,6 +280,22 @@ def _summarize(records: list[dict[str, Any]]) -> dict[str, Any]:
             else None
         ),
     }
+
+
+def _summarize(records: list[dict[str, Any]]) -> dict[str, Any]:
+    summary = _summarize_group(records)
+    for field, key in (("lane", "by_lane"), ("background", "by_background")):
+        groups: dict[str, list[dict[str, Any]]] = {}
+        for record in records:
+            value = record.get(field)
+            if value is not None:
+                groups.setdefault(str(value), []).append(record)
+        if groups:
+            summary[key] = {
+                name: _summarize_group(group_records)
+                for name, group_records in sorted(groups.items())
+            }
+    return summary
 
 
 if __name__ == "__main__":

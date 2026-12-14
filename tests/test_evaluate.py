@@ -22,6 +22,20 @@ class EvaluationSummaryTests(unittest.TestCase):
         self.assertAlmostEqual(summary["success_rate"], 0.5)
         self.assertAlmostEqual(summary["mean_return"], 3.0)
 
+    def test_summarizes_by_lane_and_background(self) -> None:
+        records = [
+            {"lane": "lane_a", "background": "walls", "outcome": "success", "return": 80.0},
+            {"lane": "lane_a", "background": "open", "outcome": "time_limit", "return": -90.0},
+            {"lane": "lane_b", "background": "open", "outcome": "success", "return": 70.0},
+        ]
+
+        summary = _summarize(records)
+
+        self.assertAlmostEqual(summary["by_lane"]["lane_a"]["success_rate"], 0.5)
+        self.assertAlmostEqual(summary["by_lane"]["lane_b"]["success_rate"], 1.0)
+        self.assertAlmostEqual(summary["by_background"]["walls"]["success_rate"], 1.0)
+        self.assertAlmostEqual(summary["by_background"]["open"]["success_rate"], 0.5)
+
 
 if __name__ == "__main__":
     unittest.main()

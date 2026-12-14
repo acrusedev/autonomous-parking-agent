@@ -9,7 +9,11 @@ from stable_baselines3 import SAC
 from stable_baselines3.common.callbacks import CallbackList, CheckpointCallback
 from stable_baselines3.common.monitor import Monitor
 
-from autonomous_parking_agent.parking_env import ParkingEnv, ParkingEnvConfig
+from autonomous_parking_agent.parking_env import (
+    BACKGROUND_MODES,
+    ParkingEnv,
+    ParkingEnvConfig,
+)
 from autonomous_parking_agent.training import (
     ParkingMetricsCallback,
     SAC_TARGET_ENTROPY,
@@ -17,6 +21,15 @@ from autonomous_parking_agent.training import (
     new_run_directory,
     warmup_replay_buffer,
     write_run_metadata,
+)
+from autonomous_parking_agent.world_generator import resolve_train_lanes
+
+MONITOR_INFO_KEYWORDS: tuple[str, ...] = (
+    "success",
+    "collision",
+    "lane",
+    "background",
+    "scenario_seed",
 )
 
 
@@ -51,6 +64,46 @@ def _build_parser() -> argparse.ArgumentParser:
         type=float,
         default=2.0,
         help="Extra gap length beyond ego length in meters (default: 2.0; increase for wider curriculum stages)",
+    )
+    parser.add_argument(
+        "--map",
+        default="Town05_Opt",
+        help="CARLA map name to load (default: Town05_Opt)",
+    )
+    parser.add_argument(
+        "--lanes",
+        default=None,
+        help="Comma-separated parking lane names/presets for --map, or 'all' (default: training split for --map, e.g. town05_train)",
+    )
+    parser.add_argument(
+        "--background",
+        choices=BACKGROUND_MODES,
+        default="random",
+        help="Street-side background layers per episode: random (8 independent Walls/Buildings/Props combinations), walls, or open (default: random)",
+    )
+    parser.add_argument(
+        "--obstacle-lateral-jitter",
+        type=float,
+        default=0.0,
+        help="Max lateral jitter (meters) applied to parked obstacle vehicles within the bay (default: 0.0)",
+    )
+    parser.add_argument(
+        "--obstacle-yaw-jitter",
+        type=float,
+        default=0.0,
+        help="Max yaw jitter (degrees) applied to parked obstacle vehicles (default: 0.0)",
+    )
+    parser.add_argument(
+        "--ego-lateral-jitter",
+        type=float,
+        default=0.0,
+        help="Max lateral spawn jitter (meters) for ego in the driving lane (default: 0.0)",
+    )
+    parser.add_argument(
+        "--ego-yaw-jitter",
+        type=float,
+        default=0.0,
+        help="Max yaw spawn jitter (degrees) for ego (default: 0.0)",
     )
     parser.add_argument(
         "--parking-margin",
@@ -117,12 +170,20 @@ def main() -> None:
 
     run_prefix = "sac-diag-goal" if args.diagnostic_goal_obs else "sac"
     run_directory = new_run_directory(args.run_root, args.seed, prefix=run_prefix)
+    lanes = resolve_train_lanes(map_name=args.map, lane_names=args.lanes)
     config = ParkingEnvConfig(
         episode_seconds=args.episode_seconds,
         parking_margin_m=args.parking_margin,
         success_angle_degrees=args.success_angle,
         success_hold_seconds=args.success_hold,
         gap_extra_length_m=args.gap_extra,
+        map_name=args.map,
+        lanes=lanes,
+        background_mode=args.background,
+        obstacle_lateral_jitter_m=args.obstacle_lateral_jitter,
+        obstacle_yaw_jitter_degrees=args.obstacle_yaw_jitter,
+        ego_lateral_jitter_m=args.ego_lateral_jitter,
+        ego_yaw_jitter_degrees=args.ego_yaw_jitter,
         approach_distance_min_m=args.approach_min,
         approach_distance_max_m=args.approach_max,
         diagnostic_goal_observation=args.diagnostic_goal_obs,
@@ -147,7 +208,7 @@ def main() -> None:
         monitored_env = Monitor(
             base_env,
             filename=str(run_directory / "monitor.csv"),
-            info_keywords=("success", "collision"),
+            info_keywords=MONITOR_INFO_KEYWORDS,
         )
         if args.resume is None:
             model = build_sac(
@@ -252,12 +313,20 @@ def _validate_arguments(
     if args.replay_buffer is not None and args.resume is None:
         parser.error("--replay-buffer requires --resume")
     try:
+        lanes = resolve_train_lanes(map_name=args.map, lane_names=args.lanes)
         ParkingEnvConfig(
             episode_seconds=args.episode_seconds,
             parking_margin_m=args.parking_margin,
             success_angle_degrees=args.success_angle,
             success_hold_seconds=args.success_hold,
             gap_extra_length_m=args.gap_extra,
+            map_name=args.map,
+            lanes=lanes,
+            background_mode=args.background,
+            obstacle_lateral_jitter_m=args.obstacle_lateral_jitter,
+            obstacle_yaw_jitter_degrees=args.obstacle_yaw_jitter,
+            ego_lateral_jitter_m=args.ego_lateral_jitter,
+            ego_yaw_jitter_degrees=args.ego_yaw_jitter,
             approach_distance_min_m=args.approach_min,
             approach_distance_max_m=args.approach_max,
             diagnostic_goal_observation=args.diagnostic_goal_obs,

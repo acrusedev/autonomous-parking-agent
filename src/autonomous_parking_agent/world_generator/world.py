@@ -13,11 +13,18 @@ class World:
         self,
         client: Client,
         *,
+        map_name: str = "Town05_Opt",
         no_rendering_mode: bool = False,
     ) -> None:
         self.__client = client
         self.__no_rendering_mode = no_rendering_mode
-        self.__map = Map()
+        self.__map = Map(map_name=map_name)
+        initial_loaded = not self.__map.supports_map_layers
+        self.__loaded_background_layers: tuple[bool, bool, bool] = (
+            initial_loaded,
+            initial_loaded,
+            initial_loaded,
+        )
         self.load_world()
         self.__original_settings = self.__world.get_settings()
         self.__apply_settings()
@@ -32,11 +39,14 @@ class World:
             raise RuntimeError(
                 f"CARLA client {client_version} does not match server {server_version}"
             )
-        self.__world = self.__client.load_world(
-            self.__map.map_name,
-            True,
-            self.__map.LAYERS_TO_BE_INCLUDED_IN_GENERATION_PROCESS,
-        )
+        if self.__map.supports_map_layers:
+            self.__world = self.__client.load_world(
+                self.__map.map_name,
+                True,
+                self.__map.LAYERS_TO_BE_INCLUDED_IN_GENERATION_PROCESS,
+            )
+        else:
+            self.__world = self.__client.load_world(self.__map.map_name)
 
     def __apply_settings(self):
         """Apply CARLA world timing settings.
@@ -60,6 +70,50 @@ class World:
         Return World object as carla.World
         """
         return self.__world
+
+    def set_background_layers(
+        self,
+        *,
+        walls: bool,
+        buildings: bool,
+        props: bool,
+    ) -> tuple[bool, bool, bool]:
+        """Toggle independent background layer groups and return the active state."""
+        if not self.__map.supports_map_layers:
+            return self.__loaded_background_layers
+        desired = (bool(walls), bool(buildings), bool(props))
+        if desired == self.__loaded_background_layers:
+            return self.__loaded_background_layers
+        groups = (
+            self.__map.WALLS_LAYER,
+            self.__map.BUILDINGS_LAYER,
+            self.__map.PROPS_LAYER,
+        )
+        to_load = carla.MapLayer.NONE
+        to_unload = carla.MapLayer.NONE
+        for group, was_loaded, want_loaded in zip(
+            groups,
+            self.__loaded_background_layers,
+            desired,
+        ):
+            if want_loaded and not was_loaded:
+                to_load = carla.MapLayer(to_load | group)
+            elif was_loaded and not want_loaded:
+                to_unload = carla.MapLayer(to_unload | group)
+        if to_load != carla.MapLayer.NONE:
+            self.__world.load_map_layer(to_load)
+        if to_unload != carla.MapLayer.NONE:
+            self.__world.unload_map_layer(to_unload)
+        self.__loaded_background_layers = desired
+        return self.__loaded_background_layers
+
+    def set_background_structures(self, enabled: bool) -> None:
+        """Toggle all street-side background layers together."""
+        self.set_background_layers(
+            walls=enabled,
+            buildings=enabled,
+            props=enabled,
+        )
 
     def tick(self) -> int:
         return self.__world.tick()

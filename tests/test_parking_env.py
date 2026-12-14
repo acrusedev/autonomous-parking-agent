@@ -1,16 +1,28 @@
 """Tests for CARLA-independent parking environment configuration and reward."""
 
+from dataclasses import asdict
+import json
 import unittest
 
 from autonomous_parking_agent.parking_env import (
     ParkingEnv,
     ParkingEnvConfig,
+    background_layers_label,
     box_overshoot_distance,
     compute_step_reward,
     parking_potential,
     pose_penalty,
+    resolve_background_layers,
+    resolve_background_structures,
     select_approach_y,
+    select_lane,
     standstill_brake_penalty,
+)
+from autonomous_parking_agent.world_generator.lanes import (
+    DEFAULT_TOWN05_LANE,
+    ParkingLane,
+    resolve_lanes,
+    resolve_train_lanes,
 )
 
 
@@ -90,6 +102,17 @@ class ParkingEnvConfigTests(unittest.TestCase):
             {"standstill_brake_penalty_weight": -0.01},
             {"diagnostic_goal_scale_m": 0.0},
             {"gap_extra_length_m": -0.5},
+            {"map_name": "   "},
+            {"lanes": ()},
+            {
+                "map_name": "Town03_Opt",
+                "lanes": (DEFAULT_TOWN05_LANE,),
+            },
+            {"background_mode": "invalid"},
+            {"obstacle_lateral_jitter_m": -0.1},
+            {"obstacle_yaw_jitter_degrees": 50.0},
+            {"ego_lateral_jitter_m": -0.1},
+            {"ego_yaw_jitter_degrees": -1.0},
             {"approach_distance_min_m": 5.0},
             {"approach_distance_max_m": 15.0},
             {"approach_distance_min_m": -1.0, "approach_distance_max_m": 5.0},
@@ -124,6 +147,143 @@ class ParkingEnvConfigTests(unittest.TestCase):
             ),
             -102.0,
         )
+
+    def test_resolve_background_structures_supports_fixed_and_random_modes(
+        self,
+    ) -> None:
+        self.assertEqual(
+            resolve_background_layers(mode="open", scenario_seed=7),
+            (False, False, False),
+        )
+        self.assertEqual(
+            resolve_background_layers(mode="walls", scenario_seed=0),
+            (True, True, True),
+        )
+        combos = {
+            resolve_background_layers(mode="random", scenario_seed=seed)
+            for seed in range(8)
+        }
+        self.assertEqual(len(combos), 8)
+        self.assertFalse(
+            resolve_background_structures(mode="random", scenario_seed=0)
+        )
+        self.assertTrue(
+            resolve_background_structures(mode="random", scenario_seed=5)
+        )
+        self.assertEqual(background_layers_label((False, False, False)), "open")
+        self.assertEqual(
+            background_layers_label((True, False, True)),
+            "walls+props",
+        )
+        self.assertEqual(
+            background_layers_label((True, True, True)),
+            "walls+buildings+props",
+        )
+        with self.assertRaises(ValueError):
+            resolve_background_layers(mode="fog", scenario_seed=0)
+
+    def test_default_town05_lane_matches_original_street_coordinates(self) -> None:
+        lane = DEFAULT_TOWN05_LANE
+
+        # White-line start, curb end, and ego spawn must match legacy geometry.
+        self.assertAlmostEqual(lane.to_world_xy(0.0, -1.5)[0], 187.0)
+        self.assertAlmostEqual(lane.to_world_xy(0.0, -1.5)[1], -94.0)
+        self.assertAlmostEqual(lane.to_world_xy(188.0, 1.5)[0], 184.0)
+        self.assertAlmostEqual(lane.to_world_xy(188.0, 1.5)[1], 94.0)
+        spawn_x, spawn_y = lane.to_world_xy(
+            lane.approach_start_s,
+            lane.approach_lateral_offset_m,
+        )
+        self.assertAlmostEqual(spawn_x, 190.0)
+        self.assertAlmostEqual(spawn_y, -102.0)
+
+    def test_lane_projection_and_overshoot_are_rotation_invariant(self) -> None:
+        local_ego_corners = (
+            (48.0, -1.0),
+            (52.0, -1.0),
+            (48.0, 1.8),
+            (52.0, 1.8),
+        )
+        overshoots: list[float] = []
+        for yaw in (0.0, 37.5, 90.0, 180.0, -90.0):
+            lane = ParkingLane(
+                name=f"lane_{yaw}",
+                map_name="Town05_Opt",
+                origin_x=12.5,
+                origin_y=-34.0,
+                origin_z=0.5,
+                length_m=100.0,
+                width_m=3.0,
+                yaw_degrees=yaw,
+            )
+            world_corners = [lane.to_world_xy(s, l) for s, l in local_ego_corners]
+            recovered = [lane.to_local_xy(x, y) for x, y in world_corners]
+            for (s0, l0), (s1, l1) in zip(local_ego_corners, recovered):
+                self.assertAlmostEqual(s0, s1, places=6)
+                self.assertAlmostEqual(l0, l1, places=6)
+            s_min, s_max, l_min, l_max = lane.gap_local_bounds(
+                gap_center_s=50.0,
+                gap_length_m=8.0,
+                margin_m=0.0,
+            )
+            overshoots.append(
+                box_overshoot_distance(
+                    points_xy=recovered,
+                    x_min=s_min,
+                    x_max=s_max,
+                    y_min=l_min,
+                    y_max=l_max,
+                )
+            )
+        for value in overshoots:
+            self.assertAlmostEqual(value, 0.3, places=6)
+
+    def test_select_lane_is_independent_of_background_randomization(self) -> None:
+        lane_a = DEFAULT_TOWN05_LANE
+        lane_b = ParkingLane(
+            name="town05_west_alt",
+            map_name="Town05_Opt",
+            origin_x=-50.0,
+            origin_y=10.0,
+            origin_z=0.0,
+            length_m=80.0,
+            width_m=3.0,
+            yaw_degrees=180.0,
+        )
+        pairs = {
+            (
+                select_lane(lanes=(lane_a, lane_b), scenario_seed=seed).name,
+                resolve_background_layers(mode="random", scenario_seed=seed),
+            )
+            for seed in range(16)
+        }
+        self.assertEqual(len(pairs), 16)
+
+    def test_resolve_lanes_and_config_json_serialization(self) -> None:
+        all_t5 = resolve_lanes(map_name="Town05_Opt", lane_names="all")
+        train_t5 = resolve_lanes(map_name="Town05_Opt", lane_names="town05_train")
+        default_train_t5 = resolve_train_lanes(map_name="Town05_Opt", lane_names=None)
+        val_t5 = resolve_lanes(map_name="Town05_Opt", lane_names="town05_val")
+        test_t3 = resolve_lanes(map_name="Town03_Opt", lane_names="town03_test")
+
+        self.assertEqual(len(all_t5), 10)
+        self.assertEqual(len(train_t5), 8)
+        self.assertEqual(default_train_t5, train_t5)
+        self.assertEqual(len(val_t5), 1)
+        self.assertTrue(set(train_t5).isdisjoint(set(val_t5)))
+        self.assertNotIn(DEFAULT_TOWN05_LANE, train_t5)
+        self.assertEqual(len(test_t3), 3)
+        self.assertEqual(
+            resolve_lanes(map_name="Town05_Opt", lane_names="town05_east_main"),
+            (DEFAULT_TOWN05_LANE,),
+        )
+        with self.assertRaises(ValueError):
+            resolve_lanes(map_name="Town05_Opt", lane_names="nonexistent")
+        with self.assertRaises(ValueError):
+            resolve_lanes(map_name="Town03_Opt", lane_names="town05_east_main")
+
+        serialized = json.dumps(asdict(ParkingEnvConfig()))
+        self.assertIn("town05_east_main", serialized)
 
 
 class ParkingRewardTests(unittest.TestCase):
